@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="sp-build" content="2026-12-23.3">
+<meta name="sp-build" content="2026-12-23.4">
 <title>SoftProperty — land and building register</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#16407a">
@@ -196,12 +196,12 @@ function penOf(t,asOf){asOf=asOf||today();const out=Math.max(0,num(t.amount)-num
   const a=asOf.split('-').map(Number),d=t.due.split('-').map(Number);let m=(a[0]*12+a[1])-(d[0]*12+d[1]);if(a[2]>d[2])m++;if(m<1)m=1;
   const P=db.settings.pen,int=out*P.int/100*m,sur=Math.min(out*P.sur/100,num(P.cap)),decl=t.lateDecl==='yes'?num(t.amount)*P.decl/100:0;
   return {int,sur,decl,months:m,total:int+sur+decl,out}}
-function ptCalc(p){const land=isLand(p.type),size=num(p.size),val=num(p.estValue),agri=/agri|forest/i.test(p.use||'');
+function ptCalc(p){const land=isLand(p.type)&&!developedP(p),size=num(p.size),agri=/agri|forest/i.test(p.use||'');
   if(p.ptExempt)return {tax:0,ex:1,why:'Exempt — '+(PT_EX[p.ptExempt]||'')};
   if(land&&agri&&size>0&&size<=20000)return {tax:0,ex:1,why:'Exempt — agriculture / livestock / forestry land of 2 hectares or less ('+money(size)+' m²)'};
-  if(!land){let r=num(p.ptRate),u=p.use||'';if(!(r>0))r=/commercial|mixed/i.test(u)?0.3:(/industrial/i.test(u)?0.1:0.5);
-    if(!(val>0))return {tax:0,need:'Enter the estimated market value (building and plot) in Edit to work out the tax.'};
-    return {tax:val*r/100,why:r+'% of the market value '+money(val)+' RWF (building and its plot)'}}
+  if(!land){const val=(num(p.landMV)+num(p.bldMV))||num(p.estValue);let r=num(p.ptRate),u=p.use||'';if(!(r>0))r=/commercial|mixed/i.test(u)?0.3:(/industrial/i.test(u)?0.1:0.5);
+    if(!(val>0))return {tax:0,need:'Enter the land and building market values (button “Fill in land & building values”) to work out the tax.'};
+    return {tax:val*r/100,why:r+'% of the market value '+money(val)+' RWF'+(num(p.landMV)+num(p.bldMV)>0?' (land '+money(p.landMV)+' + building '+money(p.bldMV)+')':' (building and its plot)')}}
   if(p.ptLandRate===''||p.ptLandRate==null)return {tax:0,need:'Land is taxed per m² (RWF 0 to 80 — the rate depends on your district and the land\'s classification). Enter the rate on your notice in Edit, or tick an exemption if one applies.'};
   const lr=num(p.ptLandRate),k=p.ptSurcharge==='yes'?2:1;let area=size,ex='';
   if(agri&&size>20000&&db.settings.agriExcess!==false){area=size-20000;ex=money(size)+' m² − 20,000 m² (2 ha exempt) = '+money(area)+' m² × '}
@@ -265,7 +265,7 @@ function propFields(){return [
  {k:'ptExempt',l:'Exemption',t:'select',o:[['','None — taxable']].concat(Object.entries(PT_EX)),full:1},
  {k:'ptRate',l:'Rate on market value % (empty = by use: 0.5 residential, 0.3 commercial, 0.1 industrial)',t:'number'},{k:'ptLandRate',l:'Land tax per m² (RWF 0–80, set by your district)',t:'number'},
  {k:'ptSurcharge',l:'Undeveloped plot surcharge (+100%)',t:'select',o:[['','No'],['yes','Yes']]},
- {k:'leaseFee',l:'Land lease fee per year (RWF, from your notice)',t:'number'},
+ ...DECLNEW,{k:'leaseFee',l:'Land lease fee per year (RWF, from your notice)',t:'number'},
  {k:'notes',l:'Notes',t:'textarea',full:1}]}
 function editProp(id){const p=id?P(id):null;
   form(p?'Edit property':'Add a property',propFields(),p||{type:'Land plot',use:'Residential',status:'Owned',share:100,acqHow:'Purchase',titleType:TITLES[0]},o=>{
@@ -291,7 +291,7 @@ function chip(t,c){return `<span class="chip ${c}">${esc(t)}</span>`}
 function kv(rows){return `<div class="kv">${rows.filter(r=>r).map(([k,v])=>`<div><b>${esc(k)}</b><span>${v===''||v==null?'<i style="color:#aab">—</i>':v}</span></div>`).join('')}</div>`}
 function locText(p){return [p.village,p.cell,p.sector,p.district,p.province].filter(Boolean).map(esc).join(', ')}
 function mapLink(p){if(!p.gps)return '';const q=encodeURIComponent(p.gps);return `<a href="https://www.google.com/maps?q=${q}" target="_blank" rel="noopener">${esc(p.gps)} ↗ map</a>`}
-function propValue(p){return num(p.estValue)||num(p.acqCost)}
+function propValue(p){return (num(p.landMV)+num(p.bldMV))||num(p.estValue)||num(p.acqCost)}
 
 function vDash(){const ps=db.props,al=alerts();
   const land=ps.filter(p=>isLand(p.type)).length,bld=ps.length-land;
@@ -350,7 +350,7 @@ function vProp(){const p=P(view.id);if(!p){view.page='props';return vProps()}
   if(view.tab==='details')body=detailsHtml(p);
   if(view.tab==='docs')body=`<div class="row"><h2 style="margin:0">Documents</h2><button class="btn g" data-add="doc" data-p="${p.id}">＋ Add a document</button></div>${tblDocs(p)}`;
   if(view.tab==='taxes'){const pc=ptCalc(p),yy=new Date().getFullYear();
-    body=`<div class="panel" style="background:#f2f8f3;border-color:#bfe0c8"><h2>Immovable property tax — estimate for ${yy}</h2>${pc.need?`<div class="note" style="margin:0">${esc(pc.need)}</div>`:`<div style="font-size:24px;font-weight:800;color:${pc.ex?'#1f7a3d':'#c0392b'}">${pc.ex?'Exempt — RWF 0':money(pc.tax)+' RWF'}</div><div class="sub" style="margin:4px 0 0">${esc(pc.why)}</div>`}
+    body=declPanel(p)+`<div class="panel" style="background:#f2f8f3;border-color:#bfe0c8"><h2>Immovable property tax — estimate for ${yy}</h2>${pc.need?`<div class="note" style="margin:0">${esc(pc.need)}</div>`:`<div style="font-size:24px;font-weight:800;color:${pc.ex?'#1f7a3d':'#c0392b'}">${pc.ex?'Exempt — RWF 0':money(pc.tax)+' RWF'}</div><div class="sub" style="margin:4px 0 0">${esc(pc.why)}</div>`}
       ${(!pc.need&&!pc.ex)?`<div style="margin-top:8px"><button class="btn g sm" data-ptadd="${p.id}">＋ Add this to Taxes & fees</button></div>`:''}
       <p class="sub" style="margin:8px 0 0;font-size:12px">An estimate from the rules you gave (0.5% residential, 0.3% commercial, 0.1% industrial on market value; land RWF 0–80 per m²). The amount on your RRA / district notice is the one to pay.</p></div>
     <div class="panel" style="background:#fff8ec;border-color:#f0d9a8"><h2>If you sell — transfer tax</h2><div class="row"><input id="salePrice" type="number" placeholder="Sale price (RWF)" style="min-width:200px"><select id="saleReg"><option value="0">Seller not registered for income tax (${db.settings.sale.unreg}%)</option><option value="1">Seller registered for income tax (${db.settings.sale.reg}%)</option></select><b id="saleOut" style="font-size:18px;color:#c0392b"></b></div>
@@ -415,7 +415,7 @@ function vTaxDue(){if(view.tyear==null)view.tyear=new Date().getFullYear();const
   <div class="panel" style="overflow-x:auto"><h2>Estimated for ${d.yE} — not recorded yet</h2>
   <p class="sub" style="margin-top:-4px">Add a line to record it. The amount on your RRA / district notice is the one to pay.</p>
   <table><thead><tr><th>Tax</th><th>Property / owner</th><th>How it is worked out</th><th>Last day to pay</th><th class="n">Estimate (RWF)</th><th class="n">Late charges</th><th class="noprint"></th></tr></thead><tbody>
-  ${d.est.map(x=>`<tr><td>${esc(x.kind)}${x.period?' '+esc(x.period):''}</td><td><b>${esc(x.owner||x.p.name)}</b>${x.p.isCar?'<br><span style="font-size:12px;color:var(--soft)">Vehicle</span>':''}</td><td>${esc(x.why)}</td><td>${dmy(x.due)}</td><td class="n">${x.amt>0?`<b>${money(x.amt)}</b>`:'<i style="color:var(--soft)">per your declaration</i>'}</td><td class="n" title="${esc(pnTitle(x.pn))}">${x.pn.total?money(x.pn.total):''}</td><td class="noprint"><button class="btn g sm" data-estadd="${x.p.id}" data-kind="${esc(x.kind)}" data-amt="${Math.round(x.amt)}" data-yr="${d.yE}" data-period="${esc(x.period||'')}">＋ Add to Taxes & fees</button></td></tr>`).join('')||`<tr><td colspan="7" class="empty">Nothing else is estimated to be due for ${d.yE}.</td></tr>`}</tbody></table>
+  ${d.est.map(x=>`<tr><td>${esc(x.kind)}${x.period?' '+esc(x.period):''}</td><td><b>${esc(x.owner||x.p.name)}</b>${x.p.isCar?'<br><span style="font-size:12px;color:var(--soft)">Vehicle</span>':''}</td><td>${esc(x.why)}</td><td>${dmy(x.due)}</td><td class="n">${x.amt>0?`<b>${money(x.amt)}</b>`:'<i style="color:var(--soft)">per your declaration</i>'}</td><td class="n" title="${esc(pnTitle(x.pn))}">${x.pn.total?money(x.pn.total):''}</td><td class="noprint"><button class="btn g sm" data-estadd="${x.p.id}" data-kind="${esc(x.kind)}" data-amt="${Math.round(x.amt)}" data-yr="${d.yE}" data-period="${esc(x.period||'')}">＋ Add to Taxes & fees</button>${x.kind==='Property tax'?` <button class="btn ghost sm" data-decl="${x.p.id}" data-yr="${d.yE}">📋 eTax form</button>`:''}</td></tr>`).join('')||`<tr><td colspan="7" class="empty">Nothing else is estimated to be due for ${d.yE}.</td></tr>`}</tbody></table>
   ${d.need.length?`<div class="note" style="margin-top:12px"><b>Information missing for ${d.need.length} propert${d.need.length>1?'ies':'y'}</b> — the tax cannot be estimated yet: ${d.need.map(x=>`<a href="#" data-open="${x.p.id}" data-tab="taxes">${esc(x.p.name)}</a>`).join(', ')}. Open it and press Edit to enter the land rate per m² (or the market value of a building).</div>`:''}
   ${d.exempt.length?`<p class="sub" style="margin:10px 0 0;font-size:12.5px">Exempt (no property tax): ${d.exempt.map(x=>esc(x.p.name)).join(', ')}.</p>`:''}</div>
   <details class="panel noprint"><summary style="cursor:pointer;font-weight:700;color:var(--navy)">Rwandan rules used on this page</summary><ul style="line-height:1.7;margin:10px 0 0">
@@ -485,7 +485,7 @@ function addMonthsISO(iso,n){const d=new Date(iso+'T00:00:00');const day=d.getDa
 function nextInsp(c){if(c.inspNext)return c.inspNext;if(!c.inspLast)return '';return addMonthsISO(c.inspLast,/commercial/i.test(c.use||'')?6:12)}
 function levyText(c){const Y=new Date().getFullYear();if(c.levyExempt==='yes')return 'Exempt';const t=(c.taxes||[]).find(t=>t.kind==='Road maintenance levy'&&lineYear(t)===Y);if(!t)return 'Not recorded ('+money(levyOf(c))+')';const i=taxInfo(t);return i.s+' '+money(t.amount)}
 function carNorm(c){c.isCar=true;c.taxes=c.taxes||[];c.docs=c.docs||[];c.leases=c.leases||[];c.name=(c.plate||'')+(c.holder?' — '+c.holder:'');c.upi=[catName(c),c.make].filter(Boolean).join(' · ');return c}
-function carInit(){db.cars=db.cars||[];if(!db.carsSeeded){if(!db.cars.length)db.cars=JSON.parse(JSON.stringify(SEED_CARS));db.carsSeeded=true;save()}db.cars.forEach(carNorm)}
+function carInit(){db.cars=db.cars||[];if(!db.carsSeeded){if(!db.cars.length)db.cars=JSON.parse(JSON.stringify(SEED_CARS));db.carsSeeded=true;save()}db.cars.forEach(carNorm);declMigrate()}
 function carTaxFields(){return [{k:'kind',l:'Tax / fee',t:'select',o:VKINDS},{k:'year',l:'Year',t:'number'},{k:'period',l:'Quarter (prepayment only)',t:'select',o:[['','—'],['Q1','1st prepayment — due 30 June'],['Q2','2nd prepayment — due 30 September'],['Q3','3rd prepayment — due 31 December']]},{k:'due',l:'Last day to pay',t:'date',req:1},{k:'amount',l:'Amount due (RWF)',t:'number',req:1},{k:'paid',l:'Amount paid so far',t:'number'},{k:'paidDate',l:'Date paid',t:'date'},{k:'ref',l:'Payment / receipt reference'},{k:'assess',l:'Declaration / assessment no.'},{k:'note',l:'Note',t:'textarea',full:1}]}
 function carFields(){return [
  {h:'Vehicle'},{k:'plate',l:'Plate number',req:1,ph:'RAJ076E'},{k:'make',l:'Make / model',ph:'e.g. Toyota RAV4'},
@@ -550,6 +550,47 @@ function vCar(){const c=P(view.id);if(!c||!c.isCar){view.page='cars';return vCar
   <div class="panel" style="overflow-x:auto;padding:0">${tblTaxes(c)}</div>`}
 
 
+/* ---- eTax property tax declaration (RRA form) ---- */
+const DECLNEW=[{k:'developed',l:'Developed land — a building stands on the plot? (box 35)',t:'select',o:[['','No / not set'],['yes','Yes']]},{k:'landMV',l:'Land market value, RWF (box 70)',t:'number'},{k:'bldMV',l:'Building market value, RWF (box 40)',t:'number'},{k:'rooms',l:'Number of rooms',t:'number'},{k:'stdSize',l:'Standard size of plot, m² (box 30)',t:'number',ph:'1000'},{k:'exemptId',l:'Exemption ID (box 72)'}];
+function declFields(){return [{h:'Fill in what the eTax “Property Tax Declaration” form asks for'},
+ {k:'size',l:'Surface area, m² (box 10)',t:'number'},{k:'acqDate',l:'RLMUA registration date (box 25)',t:'date'},
+ {k:'developed',l:'Developed land (box 35)',t:'select',o:[['','No / not set'],['yes','Yes — a building stands on it']]},{k:'stdSize',l:'Standard size of plot, m² (box 30)',t:'number',ph:'1000'},
+ {k:'ptLandRate',l:'Tax rate on land, RWF per m² (box 20)',t:'number'},{k:'ptRate',l:'Tax rate on building % (box 45) — empty = by use',t:'number'},
+ {h:'Values'},{k:'landMV',l:'Land market value, RWF (box 70)',t:'number'},{k:'bldMV',l:'Building market value, RWF (box 40)',t:'number'},
+ {h:'Building'},{k:'yearBuilt',l:'Construction year',t:'number'},{k:'rooms',l:'Number of rooms',t:'number'},{k:'floors',l:'Number of floors',t:'number'},{k:'built',l:'Building area, m²',t:'number'},
+ {h:'Other'},{k:'use',l:'Property type / use (box 71)',t:'select',o:['Residential','Commercial','Industrial','Agricultural','Forestry','Mixed','Vacant / reserved']},{k:'exemptId',l:'Exemption ID (box 72)'}]}
+function developedP(p){return p.developed==='yes'||num(p.bldMV)>0}
+function declData(p,Y){const c=ptCalc(p),dev=developedP(p),lv=num(p.landMV),bv=num(p.bldMV),tot=(lv+bv)||num(p.estValue);
+  let rate='';if(dev){rate=num(p.ptRate)>0?num(p.ptRate):(/commercial|mixed/i.test(p.use||'')?0.3:(/industrial/i.test(p.use||'')?0.1:0.5))}
+  const total=c.ex||c.need?0:c.tax,landTax=!dev?total:0,bldTax=dev?total:0;
+  const due=dueFor('Property tax',Y),pn=penOf({kind:'Property tax',due,amount:total,paid:0},today());
+  return {c,dev,lv,bv,tot,rate,total,landTax,bldTax,due,pen:pn.sur+pn.decl,int:pn.int,all:total+pn.total}}
+function declPanel(p){const lv=num(p.landMV),bv=num(p.bldMV),Y=new Date().getFullYear();
+  return `<div class="panel noprint" style="background:#eef4ff;border-color:#c4d6f5"><h2>eTax declaration details</h2>
+   <div class="row" style="gap:22px;flex-wrap:wrap;margin-bottom:8px"><div><span style="font-size:12px;color:var(--soft)">Land market value</span><br><b style="font-size:17px">${lv?money(lv):'—'}</b></div><div><span style="font-size:12px;color:var(--soft)">Building market value</span><br><b style="font-size:17px">${bv?money(bv):'—'}</b></div><div><span style="font-size:12px;color:var(--soft)">Total market value</span><br><b style="font-size:17px">${lv+bv?money(lv+bv):'—'}</b></div><div><span style="font-size:12px;color:var(--soft)">Developed land</span><br><b style="font-size:17px">${developedP(p)?'Yes':'No'}</b></div></div>
+   <div class="row"><button class="btn g" data-declfill="${p.id}">✎ Fill in land &amp; building values</button><button class="btn" data-decl="${p.id}" data-yr="${Y}">📋 Open the eTax declaration form</button></div></div>`}
+function vDecl(){const list=db.props.filter(p=>p.status!=='Sold');if(!list.length){return '<div class="panel empty">Add a property first.</div>'}
+  let p=P(view.id);if(!p||p.isCar)p=list[0];view.id=p.id;const Y=view.dyear||new Date().getFullYear(),d=declData(p,Y),yrs=taxYears();
+  const R=(n,l,v,ed,cls)=>`<div style="display:flex;align-items:center;gap:12px;background:#aee3ae;border-radius:3px;margin:4px 0;padding:8px 18px"><div style="flex:1;font-weight:700;color:#4d5f4d;font-size:13px">${n?n+'-':''}${l}</div><div style="min-width:210px;text-align:right;background:${ed?'#fff':'#ececec'};border:1px solid #cdd;border-radius:4px;padding:6px 10px;font-size:14px;${cls||''}">${v===''||v==null?'&nbsp;':esc(v)}</div><button class="btn ghost sm noprint" data-copy="${esc(String(v==null?'':v).replace(/,/g,''))}" title="Copy">⧉</button></div>`;
+  const gap='<div style="height:14px"></div>',mon=x=>x?money(x):'0';
+  return `<div class="row band noprint"><select id="dp" style="min-width:260px">${list.map(x=>`<option value="${x.id}" ${x.id===p.id?'selected':''}>${esc(x.name)}${x.upi?' — '+esc(x.upi):''}</option>`).join('')}</select><select id="dy">${yrs.map(y=>`<option ${y==Y?'selected':''}>${y}</option>`).join('')}</select><button class="btn g" data-declfill="${p.id}">✎ Fill in values</button><button class="btn" data-print="1">🖨 Print</button><button class="btn ghost" data-open="${p.id}" data-tab="taxes">Open property</button></div>
+  <div class="note noprint">Same boxes as the RRA eTax <b>Property Tax Declaration</b>. Fill in the values once per property (the green “Fill in values” button); copy each box (⧉) into eTax. The tax is <b>our estimate</b> — after you press <b>Calculate Tax</b> on eTax, the amount eTax shows is the one to pay.</div>
+  <div class="panel" style="max-width:820px;background:#fff"><div style="background:#a8a838;color:#fff;font-weight:700;padding:8px 14px;border-radius:6px 6px 0 0;margin:-16px -16px 12px">Property Tax Declaration — ${esc(p.name)} ${p.upi?'· UPI '+esc(p.upi):''}</div>
+   ${R(5,'Fiscal Year',Y)}${R(10,'Surface Area',p.size?num(p.size).toFixed(1):'')}${R(15,'Village',p.village||'')}${R(20,'Tax Rate On Land',p.ptLandRate===''||p.ptLandRate==null?'':num(p.ptLandRate))}${R(25,'RLMUA Registration Date',dmy(p.acqDate))}${R(30,'Standard Size Of Plot Of Land',num(p.stdSize)||1000)}${R(35,'Developed Land',d.dev?'Yes':'No')}${R(36,'Tax Due On Land',mon(d.landTax))}
+   ${gap}${R(37,'Do you need prorated tax calculations (Prorata)?','No')}${gap}
+   ${R(40,'Building Market Value',d.bv?num(d.bv):'',1)}${R(70,'Land Market Value',d.lv?num(d.lv):'',1)}
+   <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:#aee3ae;border-radius:3px;padding:10px 18px;margin:4px 0"><div><b style="font-size:12.5px;color:#4d5f4d">Construction year</b><div style="background:#fff;border:1px solid #cdd;border-radius:4px;padding:6px;margin-top:4px">${esc(p.yearBuilt||'')||'&nbsp;'}</div></div><div><b style="font-size:12.5px;color:#4d5f4d">Number of rooms</b><div style="background:#fff;border:1px solid #cdd;border-radius:4px;padding:6px;margin-top:4px">${esc(p.rooms||'')||'&nbsp;'}</div></div><div><b style="font-size:12.5px;color:#4d5f4d">Number of floors</b><div style="background:#fff;border:1px solid #cdd;border-radius:4px;padding:6px;margin-top:4px">${esc(p.floors||'')||'&nbsp;'}</div></div><div><b style="font-size:12.5px;color:#4d5f4d">Building area (m²)</b><div style="background:#fff;border:1px solid #cdd;border-radius:4px;padding:6px;margin-top:4px">${esc(p.built||'')||'&nbsp;'}</div></div></div>
+   ${R(45,'Tax Rate On Building',d.rate)}${R(48,'Tax Due On Building',mon(d.bldTax))}${gap}
+   ${R(49,'Total market value (Land + Building)',d.tot?money(d.tot):'')}${R(50,'Total Tax Due',mon(d.total),0,'font-weight:800')}${R(55,'Penalties',mon(d.pen))}${R(60,'Interest',mon(d.int))}${R(65,'Total Amount Due',mon(d.all),0,'font-weight:800;color:#c0392b')}${R(71,'Property Type',p.use||'')}${R(72,'Exemption ID',p.exemptId||'')}
+   ${d.c.need?`<div class="note" style="margin-top:10px">${esc(d.c.need)}</div>`:''}${d.c.ex?`<div class="note" style="margin-top:10px">${esc(d.c.why)}</div>`:''}
+   ${(num(p.size)>(num(p.stdSize)||1000)&&d.dev)?`<div class="note" style="margin-top:10px">The plot (${money(p.size)} m²) is larger than the standard size (${money(num(p.stdSize)||1000)} m²). eTax may add land tax on the extra area — check the figure after “Calculate Tax”.</div>`:''}
+   <p class="sub" style="margin:10px 0 0;font-size:12.5px">${esc(d.c.why||'')}. Last day to declare and pay: <b>${dmy(d.due)}</b>. Penalties and interest show only after that date (rates in Settings).</p>
+   <div class="row noprint" style="margin-top:10px"><button class="btn g" data-ptadd="${p.id}" data-yr="${Y}">＋ Record this tax for ${Y} in Taxes &amp; fees</button></div></div>`}
+IC.decl=IC.reports;PHEAD.decl=['eTax declaration','Property tax declaration, box by box, like on RRA eTax'];
+function declMigrate(){if(db.mig1)return;const m=db.props.find(p=>p.upi==='1/03/03/01/1118');
+  if(m&&!num(m.landMV)&&!num(m.bldMV)){Object.assign(m,{landMV:66660000,bldMV:155540000,yearBuilt:2025,rooms:4,floors:1,built:200,developed:'yes',stdSize:1000,ptLandRate:80});if(PTYPES.includes('House'))m.type='House'}
+  db.mig1=true;save()}
+
 /* ============ sign-in (this device) ============ */
 const AUTH_KEY='softproperty_auth',AUTH_EMAIL='olivernifasha23@gmail.com',SESS_KEY='softproperty_sess';
 function getAuth(){try{return JSON.parse(localStorage.getItem(AUTH_KEY)||'null')}catch(e){return null}}
@@ -603,17 +644,18 @@ function changePassword(){form('Change password',[{k:'o',l:'Current password',t:
 function render(){
   $('#coName').textContent=db.settings.name||'';
   const td=taxDueData('all'),al=alerts().length;
-  $('#nav').innerHTML=[['dash','Dashboard',''],['props','Properties',''],['cars','Vehicles',''],['taxdue','Tax to pay',td.nBad?`<span class="bd">${td.nBad} late</span>`:(td.rec.length?`<span class="bd w">${td.rec.length}</span>`:'')],['remind','Reminders',al?`<span class="bd w">${al}</span>`:''],['reports','Reports',''],['settings','Settings','']].map(([k,l,bd])=>`<button data-nav="${k}" class="${(view.page===k||(view.page==='prop'&&k==='props')||(view.page==='car'&&k==='cars'))?'on':''}">${ico(k)}${l}${bd}</button>`).join('');
+  $('#nav').innerHTML=[['dash','Dashboard',''],['props','Properties',''],['cars','Vehicles',''],['taxdue','Tax to pay',td.nBad?`<span class="bd">${td.nBad} late</span>`:(td.rec.length?`<span class="bd w">${td.rec.length}</span>`:'')],['remind','Reminders',al?`<span class="bd w">${al}</span>`:''],['reports','Reports',''],['settings','Settings','']].map(([k,l,bd])=>`<button data-nav="${k}" class="${(view.page===k||(view.page==='prop'&&k==='props')||(view.page==='car'&&k==='cars')||(view.page==='decl'&&k==='props'))?'on':''}">${ico(k)}${l}${bd}</button>`).join('');
   $('#uName').textContent=db.settings.user||'Administrator';
   {const pp=(view.page==='prop'||view.page==='car')?P(view.id):null,ph=pp?(pp.isCar?[pp.plate+' — '+(pp.holder||''),[catName(pp),pp.make].filter(Boolean).join(' · ')]:[pp.name,[pp.type,pp.upi&&'UPI '+pp.upi].filter(Boolean).join(' · ')]):(PHEAD[view.page]||PHEAD.dash),dt=new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'});
    $('#pagehead').innerHTML=`<div class="deco"><svg viewBox="0 0 1200 130" preserveAspectRatio="none"><path d="M0 0H200Q150 50 0 82Z" fill="#f6a23c"/><path d="M0 0H120Q80 30 0 50Z" fill="#fbc26b"/><path d="M640 130Q980 110 1200 22V130Z" fill="#1f5fbf"/><path d="M760 130Q1050 118 1200 52V130Z" fill="#46b34a"/><path d="M1080 0H1200V40Q1150 10 1080 0Z" fill="#7fd36a"/></svg></div><div class="ico">${ico(view.page==='prop'?'props':(view.page==='car'?'cars':view.page))}</div><div class="ttl"><h1 class="t">${esc(ph[0])}</h1><div class="st">${esc(ph[1])}</div></div><div class="when"><svg viewBox="0 0 24 24"><path d="${IC_CAL}"/></svg><span>${dt}</span><span class="sep"></span><button data-power="1" title="Sign out"><svg viewBox="0 0 24 24"><path d="${IC_PWR}"/></svg></button></div>`}
-  const f={dash:vDash,props:vProps,prop:vProp,cars:vCars,car:vCar,remind:vRemind,taxdue:vTaxDue,reports:vReports,settings:vSettings}[view.page]||vDash;
+  const f={dash:vDash,props:vProps,prop:vProp,cars:vCars,car:vCar,decl:vDecl,remind:vRemind,taxdue:vTaxDue,reports:vReports,settings:vSettings}[view.page]||vDash;
   let h=f();
   if(view.page!=='prop'&&view.page!=='car')h=h.replace('<h1','<h1 class="printonly"');
   if(db.props.length&&view.page!=='settings'&&(!db.lastBackup||dayDiff(db.lastBackup,today())>30))h=`<div class="note noprint">💾 ${db.lastBackup?'Your last backup is more than 30 days old.':'You have not made a backup yet.'} <a href="#" data-nav="settings">Export a backup file</a> so your data is safe if the browser is cleared.</div>`+h;
   $('#app').innerHTML=h+`<datalist id="ownersList">${[...new Set(db.props.map(p=>p.owner).concat((db.cars||[]).map(c=>c.holder)).filter(Boolean))].map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`;
   const q=$('#q');if(q){q.oninput=()=>{view.q=q.value;const pos=q.selectionStart;render();const n=$('#q');n.focus();n.setSelectionRange(pos,pos)}}
   const ft=$('#ft');if(ft)ft.onchange=()=>{view.ftype=ft.value;render()};const fo=$('#fo');if(fo)fo.onchange=()=>{view.fowner=fo.value;render()};
+  const dpp=$('#dp');if(dpp)dpp.onchange=()=>{view.id=dpp.value;render()};const dyy=$('#dy');if(dyy)dyy.onchange=()=>{view.dyear=+dyy.value;render()};
   const ry=$('#ry');if(ry)ry.onchange=()=>{view.year=+ry.value;render()};
   wireMerge();const imp=$('#imp');if(imp)imp.onchange=()=>{const f=imp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.props))throw 0;if(!confirm('Replace everything on this device with this backup?'))return;db=Object.assign(blank(),d);db.cars=db.cars||[];VK.key=null;db.cars.forEach(carNorm);save();view.page='dash';render();toast('Backup restored.')}catch(e){alert('This file is not a SoftProperty backup.')}};r.readAsText(f)};
 }
@@ -624,12 +666,14 @@ function csvOf(table){return [...table.querySelectorAll('tr')].map(tr=>[...tr.ch
 function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+text],{type:type||'text/csv;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 function pickPhoto(id){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{const f=i.files[0];if(!f)return;const im=new Image(),r=new FileReader();r.onload=()=>{im.onload=()=>{const s=Math.min(1,720/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);P(id).photo=c.toDataURL('image/jpeg',.72);save();render()};im.src=r.result};r.readAsDataURL(f)};i.click()}
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-nav],[data-open],[data-tab],[data-add],[data-edit],[data-del],[data-delprop],[data-paytax],[data-lease],[data-pay],[data-delpay],[data-rep],[data-csv],[data-print],[data-sheet],[data-photo],[data-backup],[data-savesettings],[data-wipe],[data-ptadd],[data-ty],[data-estadd],[data-power],[data-delcar],[data-copy],[data-pw],[data-chpw]');
+  const t=e.target.closest('[data-nav],[data-open],[data-tab],[data-add],[data-edit],[data-del],[data-delprop],[data-paytax],[data-lease],[data-pay],[data-delpay],[data-rep],[data-csv],[data-print],[data-sheet],[data-photo],[data-backup],[data-savesettings],[data-wipe],[data-ptadd],[data-ty],[data-estadd],[data-power],[data-delcar],[data-copy],[data-pw],[data-chpw],[data-decl],[data-declfill]');
   if(!t)return;const d=t.dataset;if(t.tagName==='A')e.preventDefault();
   if(d.nav){view.page=d.nav;view.lease=null;if(d.rep)view.rep=d.rep;render();window.scrollTo(0,0);return}
   if(d.open&&(db.cars||[]).some(c=>c.id===d.open)){view.page='car';view.id=d.open;view.lease=null;render();window.scrollTo(0,0);return}
   if(d.open){view.page='prop';view.id=d.open;if(d.tab)view.tab=d.tab;else view.tab='details';view.lease=null;render();window.scrollTo(0,0);return}
   if(d.tab&&!d.add&&!d.edit){view.tab=d.tab;view.lease=null;render();return}
+  if(d.decl){view.page='decl';view.id=d.decl;if(d.yr)view.dyear=+d.yr;render();window.scrollTo(0,0);return}
+  if(d.declfill){const p=P(d.declfill);form('eTax declaration details — '+p.name,declFields(),p,o=>{Object.assign(p,o);save();render()},'Land and building values are the market values you declare to RRA. The estimate and the eTax form page update from them.');return}
   if(d.add==='prop'){editProp();return}
   if(d.add==='car'){editCar();return}
   if(d.edit==='car'){editCar(d.p||view.id);return}
