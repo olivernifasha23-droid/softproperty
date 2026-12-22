@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="sp-build" content="2026-12-23.8">
+<meta name="sp-build" content="2026-12-23.9">
 <title>SoftProperty — land and building register</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#16407a">
@@ -82,6 +82,8 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 tfoot td{font-weight:700;background:#fde9a8}
 .chip{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11.5px;font-weight:700;white-space:nowrap}
 .chip.ok{background:#dff3e5;color:#16672f}.chip.warn{background:#fff0c9;color:#8a5a00}.chip.bad{background:#fbe0dc;color:#9b2a1f}.chip.info{background:#dce9fb;color:#16407a}.chip.gray{background:#eceff4;color:#55606f}
+th.numcol{color:inherit!important}
+.numcol{width:38px;text-align:center!important;color:var(--soft);font-weight:700;white-space:nowrap}
 .tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-bottom:14px;flex-wrap:wrap}
 .tabs button{background:none;border:0;padding:9px 16px;cursor:pointer;font-weight:700;color:var(--soft);border-bottom:3px solid transparent;margin-bottom:-2px;font-size:14px}
 .tabs button.on{color:var(--navy);border-bottom-color:var(--navy)}
@@ -311,7 +313,7 @@ function vDash(){const ps=db.props,al=alerts();
    <div class="card o" data-nav="taxdue" style="cursor:pointer" title="Open Tax to pay"><div class="k">Taxes & fees unpaid</div><div class="v">${money(taxOut)}</div><div class="s">RWF outstanding</div></div>
   </div>
   <div style="display:grid;grid-template-columns:minmax(300px,3fr) minmax(260px,2fr);gap:16px">
-   <div class="panel"><h2>⚠ Needs attention (${al.length})</h2>${al.length?al.slice(0,12).map(a=>`<div class="alert ${a.lvl}" data-open="${a.pid}" data-tab="${a.tab}"><div><b>${esc(a.name)}</b><br><span style="font-size:13px">${esc(a.text)}</span></div></div>`).join('')+(al.length>12?`<p class="sub"><a href="#" data-nav="remind">See all ${al.length} reminders</a></p>`:''):'<div class="empty">✅ Nothing is overdue or about to expire.</div>'}</div>
+   <div class="panel"><h2>⚠ Needs attention (${al.length})</h2>${al.length?al.slice(0,12).map((a,i)=>`<div class="alert ${a.lvl}" data-open="${a.pid}" data-tab="${a.tab}"><div><b>${i+1}. ${esc(a.name)}</b><br><span style="font-size:13px">${esc(a.text)}</span></div></div>`).join('')+(al.length>12?`<p class="sub"><a href="#" data-nav="remind">See all ${al.length} reminders</a></p>`:''):'<div class="empty">✅ Nothing is overdue or about to expire.</div>'}</div>
    <div class="panel"><h2>Value by type</h2><div class="bars">${Object.keys(byType).length?Object.entries(byType).map(([k,v],i)=>`<div class="b"><span style="width:140px">${esc(k)}</span><i style="width:${Math.max(4,v/mx*100)}%;max-width:55%;background:${cols[i%cols.length]}"></i><b>${money(v)}</b></div>`).join(''):'<div class="empty">No properties yet.</div>'}</div></div>
   </div>
   ${ps.length?'':`<div class="panel empty"><p style="font-size:16px">Start by adding your first property.</p><button class="btn g" data-add="prop">＋ Add a property</button></div>`}`}
@@ -429,7 +431,7 @@ function vTaxDue(){if(view.tyear==null)view.tyear=new Date().getFullYear();const
    <li><b>Income tax</b> — quarterly prepayment by <b>30 June, 30 September and 31 December</b>; annual declaration and payment by <b>31 March</b> of the next year. For these national taxes, RRA says a deadline on a weekend or public holiday moves to the <b>last working day before</b> it (Law 020/2023, art. 8) — the app does that. Late charges on national taxes are <b>not</b> calculated here; use the amount eTax shows.</li></ul>
    <p class="sub" style="margin:10px 0 0;font-size:12px">Sources: <a href="https://www.rra.gov.rw/en/domestic-tax-services/local-government-taxes/default-title" target="_blank" rel="noopener">RRA — immovable property tax</a> · <a href="https://www.rra.gov.rw/en/domestic-tax-services/local-government-taxes/rental-income-tax" target="_blank" rel="noopener">RRA — rental income tax</a> · <a href="https://www.rra.gov.rw/en/domestic-tax-services/local-government-taxes/default-title-2" target="_blank" rel="noopener">RRA — penalties for local government taxes</a> · <a href="https://www.rra.gov.rw/fileadmin/Folder_for_2025/BASIC_INFORMATION_version_2025.pdf" target="_blank" rel="noopener">RRA — basic information on the tax system</a></p></details>`}
 function vRemind(){const al=alerts();return `<h1>Reminders</h1><p class="sub">Everything overdue or coming up within ${db.settings.remind} days (leases: ${db.settings.remind*3} days). Change this in Settings.</p>
-  <div class="panel">${al.length?al.map(a=>`<div class="alert ${a.lvl}" data-open="${a.pid}" data-tab="${a.tab}"><div><b>${esc(a.name)}</b> — ${esc(a.text)}</div></div>`).join(''):'<div class="empty">✅ Nothing to do — no document, tax or rent needs attention.</div>'}</div>`}
+  <div class="panel">${al.length?al.map((a,i)=>`<div class="alert ${a.lvl}" data-open="${a.pid}" data-tab="${a.tab}"><div><b>${i+1}. ${esc(a.name)}</b> — ${esc(a.text)}</div></div>`).join(''):'<div class="empty">✅ Nothing to do — no document, tax or rent needs attention.</div>'}</div>`}
 
 function vReports(){const R=[['register','Property register'],['cars','Vehicle register'],['docs','Documents & expiry'],['taxes','Taxes & fees'],['rent','Rent roll & arrears'],['rtax','Rental income tax estimate']];
   const y=view.year,yrs=[];for(let i=new Date().getFullYear()+1;i>=new Date().getFullYear()-8;i--)yrs.push(i);
@@ -632,6 +634,13 @@ function requestHtml(){const r=infoRows(),mp=r.props.filter(x=>x.miss.length),mc
   <p style="font-size:10.5px;color:#6b7686;margin-top:18px">Passwords are never requested on this sheet. Please do not write any password here.</p></div>`}
 function bossText(){const r=infoRows(),L=[];const add=(t,rows)=>rows.filter(x=>x.miss.length).forEach(x=>L.push('• '+t+' '+(x.ref||x.name)+' ('+x.who+'): '+x.miss.map(k=>k==='tin'?'TIN':k==='tel'?'tel':'email').join(', ')));add('UPI',r.props);add('Plate',r.cars);return L}
 
+/* ---- numbering column on every list ---- */
+function numberTables(root){if(!root)return;root.querySelectorAll('table').forEach(t=>{const hr=t.tHead&&t.tHead.rows[0];if(!hr||t.dataset.num)return;
+  const f=(hr.cells[0]&&hr.cells[0].textContent||'').trim();if(f==='#'||/^no\.?$/i.test(f))return;t.dataset.num='1';
+  const th=document.createElement('th');th.textContent='No';th.className='numcol';hr.insertBefore(th,hr.firstChild);
+  [...t.tBodies].forEach(tb=>{let n=0;[...tb.rows].forEach(r=>{if(r.cells.length===1&&r.cells[0].colSpan>1){r.cells[0].colSpan+=1;return}const td=document.createElement('td');td.className='numcol';td.textContent=++n;r.insertBefore(td,r.firstChild)})});
+  if(t.tFoot)[...t.tFoot.rows].forEach(r=>{if(r.cells[0]&&r.cells[0].colSpan>1)r.cells[0].colSpan+=1;else{const td=document.createElement('td');r.insertBefore(td,r.firstChild)}})})}
+
 /* ============ sign-in (this device) ============ */
 const AUTH_KEY='softproperty_auth',AUTH_EMAIL='olivernifasha23@gmail.com',SESS_KEY='softproperty_sess';
 function getAuth(){try{return JSON.parse(localStorage.getItem(AUTH_KEY)||'null')}catch(e){return null}}
@@ -694,6 +703,7 @@ function render(){
   if(view.page!=='prop'&&view.page!=='car')h=h.replace('<h1','<h1 class="printonly"');
   if(db.props.length&&view.page!=='settings'&&(!db.lastBackup||dayDiff(db.lastBackup,today())>30))h=`<div class="note noprint">💾 ${db.lastBackup?'Your last backup is more than 30 days old.':'You have not made a backup yet.'} <a href="#" data-nav="settings">Export a backup file</a> so your data is safe if the browser is cleared.</div>`+h;
   $('#app').innerHTML=h+`<datalist id="ownersList">${[...new Set(db.props.map(p=>p.owner).concat((db.cars||[]).map(c=>c.holder)).filter(Boolean))].map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`;
+  numberTables($('#app'));
   const q=$('#q');if(q){q.oninput=()=>{view.q=q.value;const pos=q.selectionStart;render();const n=$('#q');n.focus();n.setSelectionRange(pos,pos)}}
   const ft=$('#ft');if(ft)ft.onchange=()=>{view.ftype=ft.value;render()};const fo=$('#fo');if(fo)fo.onchange=()=>{view.fowner=fo.value;render()};
   const dpp=$('#dp');if(dpp)dpp.onchange=()=>{view.id=dpp.value;render()};const dyy=$('#dy');if(dyy)dyy.onchange=()=>{view.dyear=+dyy.value;render()};
@@ -756,7 +766,7 @@ document.addEventListener('click',e=>{
   if(d.rep){view.rep=d.rep;render();return}
   if(d.csv){const tb=d.csv==='register'?$('#regTbl'):(d.csv==='cars'?$('#carTbl'):$('#repArea table'));if(!tb)return;dl('SoftProperty-'+(d.csv==='register'?'register':(d.csv==='cars'?'vehicles':view.rep))+'-'+today()+'.csv',csvOf(tb));return}
   if(d.print){window.print();return}
-  if(d.sheet){$('#printArea').innerHTML=sheetHtml(P(d.sheet));document.body.classList.add('printing-sheet');window.print();document.body.classList.remove('printing-sheet');return}
+  if(d.sheet){$('#printArea').innerHTML=sheetHtml(P(d.sheet));numberTables($('#printArea'));document.body.classList.add('printing-sheet');window.print();document.body.classList.remove('printing-sheet');return}
   if(d.photo){pickPhoto(d.photo);return}
   if(d.backup){db.lastBackup=today();save();dl('SoftProperty-backup-'+today()+'.json',JSON.stringify(db),'application/json');render();return}
   if(d.savesettings){const s=db.settings;s.name=$('#sname').value.trim();s.remind=Math.max(1,num($('#sdays').value));s.share=num($('#sshare').value);
