@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="sp-build" content="2026-12-22.4">
+<meta name="sp-build" content="2026-12-23.1">
 <title>SoftProperty — land and building register</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#16407a">
@@ -16,12 +16,50 @@
 *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 :root{--navy:#16407a;--navy2:#0f2d57;--green:#1f7a3d;--gold:#b8860b;--red:#c0392b;--bg:#f3f6fb;--line:#dbe3ef;--soft:#6b7788;--ink:#1d2433}
 body{margin:0;font-family:Inter,Segoe UI,Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
-header{background:linear-gradient(90deg,var(--navy2),var(--navy));color:#fff;padding:10px 20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;position:sticky;top:0;z-index:20}
-.logo{font-weight:800;font-size:20px;letter-spacing:.3px;display:flex;align-items:center;gap:8px}.logo span{color:#8fd19e}
-nav{display:flex;gap:4px;flex-wrap:wrap}
-nav button{background:transparent;color:#cfe0ff;border:0;padding:8px 14px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600}
-nav button.on,nav button:hover{background:rgba(255,255,255,.16);color:#fff}
-main{max-width:1280px;margin:0 auto;padding:18px}
+body{display:flex;min-height:100vh;background:#eaf2fd}
+aside.side{width:252px;flex:none;background:linear-gradient(180deg,#0a2a63 0%,#0d3a82 55%,#0f4496 100%);color:#fff;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;z-index:20;overflow:hidden}
+.brand{padding:20px 16px 14px;text-align:center;border-bottom:1px solid rgba(255,255,255,.2);margin:0 18px}
+.brand svg{width:74px;height:74px;display:block;margin:0 auto 4px}
+.brand .nm{font-size:27px;font-weight:800;letter-spacing:-.3px;line-height:1}.brand .nm span{color:#6fd36f}
+.brand .tg{font-size:12px;font-style:italic;color:#dbe8ff;margin-top:6px}
+nav{display:flex;flex-direction:column;gap:6px;padding:16px 12px 8px}
+nav button{background:transparent;color:#fff;border:0;padding:12px 14px;border-radius:12px;cursor:pointer;font-size:15.5px;font-weight:600;display:flex;align-items:center;gap:14px;width:100%;text-align:left;transition:background .15s}
+nav button svg{width:24px;height:24px;fill:#fff;flex:none}
+nav button .bd{margin-left:auto;background:#c0392b;color:#fff;border-radius:20px;padding:1px 9px;font-size:11.5px;font-weight:700}
+nav button .bd.w{background:#e0a000}
+nav button:hover{background:rgba(255,255,255,.14)}
+nav button.on{background:linear-gradient(90deg,#2d9a2d,#37ad37);box-shadow:0 3px 10px rgba(30,120,30,.35)}
+.sideart{margin-top:auto;line-height:0}.sideart svg{width:100%;height:auto;display:block}
+.userbox{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#0a2a63;border-top:1px solid rgba(255,255,255,.12)}
+.userbox .av{width:44px;height:44px;border-radius:50%;background:#dbe8ff;display:flex;align-items:center;justify-content:center;flex:none}
+.userbox .av svg{width:28px;height:28px;fill:#2a62c4}
+.userbox b{display:block;font-size:15px}.userbox small{color:#c3d6f7;font-size:12.5px}
+.userbox .btn{margin:0 0 0 auto;padding:6px 8px}
+.shell{flex:1;min-width:0;display:flex;flex-direction:column;min-height:100vh;background:linear-gradient(180deg,#e9f2ff 0,#f3f8ff 380px,#f3f7fd 100%)}
+.pagehead{position:relative;display:flex;align-items:center;gap:18px;padding:22px 30px 18px;overflow:hidden;min-height:128px;background:linear-gradient(100deg,#fff4e2 0,#eaf3ff 22%,#e6f0ff 70%,#e9f6e4 100%)}
+.pagehead .deco{position:absolute;inset:0;pointer-events:none}.pagehead .deco svg{width:100%;height:100%}
+.pagehead .ico{position:relative;width:78px;height:78px;border-radius:50%;background:linear-gradient(145deg,#1a62d0,#0d3f99);display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 6px 16px rgba(20,70,160,.35)}
+.pagehead .ico svg{width:40px;height:40px;fill:#fff}
+.pagehead .ttl{position:relative;border-left:2px solid #b9cbe8;padding-left:20px}
+.pagehead h1.t{font-size:34px;margin:0;color:#10408f;line-height:1.1}.pagehead .st{font-size:16px;color:#3c4c66;margin-top:4px}
+.pagehead .when{position:relative;margin-left:auto;display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.88);border-radius:40px;padding:10px 18px;font-weight:700;color:#10408f;box-shadow:0 3px 12px rgba(30,60,120,.12)}
+.pagehead .when svg{width:26px;height:26px;fill:#1a56b8}
+.pagehead .when .sep{width:2px;height:30px;background:#10408f;opacity:.5}
+.pagehead .when button{background:none;border:0;cursor:pointer;padding:0;line-height:0}.pagehead .when button svg{width:30px;height:30px;fill:#0d3a82}
+main{flex:1;min-width:0;width:100%;max-width:1400px;margin:0 auto;padding:6px 26px 18px}
+.band{background:#d7e5fa;border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.band .btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;font-size:15px;border-radius:12px}
+.band .btn svg{width:20px;height:20px;fill:currentColor}
+.band .btn.ghost{border:2px solid #b7cdee}
+.band input,.band select{border-radius:12px;border:2px solid #c6d8f2;padding:10px 12px;font-size:15px;font-weight:600;color:#10408f}
+#q{padding-left:42px;min-width:300px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2310408f'%3E%3Cpath d='M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z'/%3E%3C/svg%3E") 12px center/22px no-repeat}
+#regTbl thead th{padding:14px 12px;font-size:14.5px;background:#0d3a82}
+#regTbl thead th:first-child{border-top-left-radius:14px}#regTbl thead th:last-child{border-top-right-radius:14px}
+.empty .illus{display:block;margin:0 auto 6px;width:280px;max-width:70%}
+.foot{border-top:4px solid #2d9a2d;background:#dfeafb;padding:16px 28px;display:flex;align-items:center;justify-content:space-between;color:#10408f;font-style:italic;font-weight:600;font-size:17px;overflow:hidden}
+.foot svg{height:46px;width:auto;margin:-16px -28px -16px 0}
+.printonly{display:none}
+#sideFoot{padding:6px 16px 8px;font-size:12px;color:#b9cdee;text-align:center}#sideFoot .btn{width:100%;margin-bottom:8px}
 h1{font-size:22px;margin:0 0 4px;color:var(--navy)}h2{font-size:17px;margin:0 0 10px;color:var(--navy)}h3{margin:0 0 8px}
 .sub{color:var(--soft);margin:0 0 16px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:18px}
@@ -63,9 +101,10 @@ tfoot td{font-weight:700;background:#fde9a8}
 .note{background:#fff8e6;border:1px solid #f0d88a;border-radius:10px;padding:9px 12px;margin-bottom:12px;font-size:13px}
 .empty{color:var(--soft);text-align:center;padding:26px}
 #printArea{display:none}
-@media (max-width:700px){.grid{grid-template-columns:1fr}main{padding:10px}}
+@media (max-width:900px){body{display:block}aside.side{width:auto;height:auto;position:sticky;flex-direction:row;flex-wrap:wrap;align-items:center;padding:6px 8px;gap:4px}.brand{border:0;margin:0;padding:2px 10px;display:flex;align-items:center;gap:8px}.brand svg{width:34px;height:34px;margin:0}.brand .nm{font-size:19px}.brand .tg,.sideart,.userbox{display:none}nav{flex-direction:row;flex-wrap:wrap;padding:0;gap:3px}nav button{width:auto;padding:7px 10px;font-size:13px;gap:7px}nav button svg{width:18px;height:18px}.pagehead{padding:14px 14px;min-height:0;gap:12px}.pagehead .ico{width:52px;height:52px}.pagehead .ico svg{width:28px;height:28px}.pagehead h1.t{font-size:22px}.pagehead .st{font-size:13px}.pagehead .when{display:none}main{padding:6px 12px 14px}.foot{font-size:14px;padding:12px 16px}.foot svg{display:none}}
+@media (max-width:700px){.grid{grid-template-columns:1fr}}
 @media print{
- body{background:#fff}header,.noprint,.modal{display:none!important}main{padding:0;max-width:none}
+ body{background:#fff}aside,.noprint,.modal,.pagehead,.foot{display:none!important}body{display:block;background:#fff}.shell{background:#fff;display:block;min-height:0}.printonly{display:block}main{padding:0;max-width:none}
  .panel{border:0;padding:0}
  body.printing-sheet #app{display:none}body.printing-sheet #printArea{display:block}
  @page{size:A4;margin:12mm}
@@ -73,12 +112,21 @@ tfoot td{font-weight:700;background:#fde9a8}
 </style>
 </head>
 <body>
-<header class="noprint">
-  <div class="logo">🏘️ <b>Soft<span>Property</span></b></div>
+<aside class="side noprint">
+  <div class="brand"><svg viewBox="0 0 100 100"><defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6fd36f"/><stop offset="1" stop-color="#2d9a2d"/></linearGradient></defs>
+<path d="M14 44 L52 12 L90 44 L82 54 L52 29 L22 54Z" fill="url(#lg1)"/><path d="M22 50 L52 26 L82 50 V86 H22Z" fill="#fff"/><path d="M58 33 L76 47 V86 H58Z" fill="#cfe0f7"/>
+<rect x="30" y="56" width="12" height="12" rx="1.5" fill="#1a62d0"/><rect x="30" y="72" width="12" height="14" fill="#1a62d0"/><rect x="62" y="56" width="10" height="10" rx="1.5" fill="#1a62d0"/><rect x="62" y="72" width="10" height="14" fill="#2d9a2d"/>
+<path d="M10 92 Q50 74 92 90" stroke="#4aa8e8" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg><div class="nm">Soft<span>Property</span></div><div class="tg">Manage • Grow • Succeed</div></div>
   <nav id="nav"></nav>
-  <div style="margin-left:auto;font-size:12px;color:#b9cdee" id="coName"></div>
-</header>
+  <div class="sideart"><svg viewBox="0 0 252 170" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f3a82"/><stop offset="1" stop-color="#4c88d6"/></linearGradient></defs><rect width="252" height="170" fill="url(#sk)"/><rect x="8" y="60" width="70" height="90" fill="#f1f4fa"/><rect x="8" y="60" width="70" height="6" fill="#aebbd3"/><rect x="15" y="74" width="9" height="12" fill="#2f6fcb"/><rect x="29" y="74" width="9" height="12" fill="#2f6fcb"/><rect x="43" y="74" width="9" height="12" fill="#2f6fcb"/><rect x="57" y="74" width="9" height="12" fill="#2f6fcb"/><rect x="15" y="96" width="9" height="12" fill="#2f6fcb"/><rect x="29" y="96" width="9" height="12" fill="#2f6fcb"/><rect x="43" y="96" width="9" height="12" fill="#2f6fcb"/><rect x="57" y="96" width="9" height="12" fill="#2f6fcb"/><rect x="15" y="118" width="9" height="12" fill="#2f6fcb"/><rect x="29" y="118" width="9" height="12" fill="#2f6fcb"/><rect x="43" y="118" width="9" height="12" fill="#2f6fcb"/><rect x="57" y="118" width="9" height="12" fill="#2f6fcb"/><rect x="72" y="38" width="66" height="112" fill="#e3e9f4"/><rect x="72" y="38" width="66" height="6" fill="#aebbd3"/><rect x="79" y="52" width="9" height="12" fill="#2f6fcb"/><rect x="93" y="52" width="9" height="12" fill="#2f6fcb"/><rect x="107" y="52" width="9" height="12" fill="#2f6fcb"/><rect x="121" y="52" width="9" height="12" fill="#2f6fcb"/><rect x="79" y="74" width="9" height="12" fill="#2f6fcb"/><rect x="93" y="74" width="9" height="12" fill="#2f6fcb"/><rect x="107" y="74" width="9" height="12" fill="#2f6fcb"/><rect x="121" y="74" width="9" height="12" fill="#2f6fcb"/><rect x="79" y="96" width="9" height="12" fill="#2f6fcb"/><rect x="93" y="96" width="9" height="12" fill="#2f6fcb"/><rect x="107" y="96" width="9" height="12" fill="#2f6fcb"/><rect x="121" y="96" width="9" height="12" fill="#2f6fcb"/><rect x="79" y="118" width="9" height="12" fill="#2f6fcb"/><rect x="93" y="118" width="9" height="12" fill="#2f6fcb"/><rect x="107" y="118" width="9" height="12" fill="#2f6fcb"/><rect x="121" y="118" width="9" height="12" fill="#2f6fcb"/><rect x="130" y="52" width="64" height="98" fill="#f7f9fc"/><rect x="130" y="52" width="64" height="6" fill="#aebbd3"/><rect x="137" y="66" width="9" height="12" fill="#2f6fcb"/><rect x="151" y="66" width="9" height="12" fill="#2f6fcb"/><rect x="165" y="66" width="9" height="12" fill="#2f6fcb"/><rect x="179" y="66" width="9" height="12" fill="#2f6fcb"/><rect x="137" y="88" width="9" height="12" fill="#2f6fcb"/><rect x="151" y="88" width="9" height="12" fill="#2f6fcb"/><rect x="165" y="88" width="9" height="12" fill="#2f6fcb"/><rect x="179" y="88" width="9" height="12" fill="#2f6fcb"/><rect x="137" y="110" width="9" height="12" fill="#2f6fcb"/><rect x="151" y="110" width="9" height="12" fill="#2f6fcb"/><rect x="165" y="110" width="9" height="12" fill="#2f6fcb"/><rect x="179" y="110" width="9" height="12" fill="#2f6fcb"/><rect x="188" y="70" width="56" height="80" fill="#dde5f2"/><rect x="188" y="70" width="56" height="6" fill="#aebbd3"/><rect x="195" y="84" width="9" height="12" fill="#2f6fcb"/><rect x="209" y="84" width="9" height="12" fill="#2f6fcb"/><rect x="223" y="84" width="9" height="12" fill="#2f6fcb"/><rect x="195" y="106" width="9" height="12" fill="#2f6fcb"/><rect x="209" y="106" width="9" height="12" fill="#2f6fcb"/><rect x="223" y="106" width="9" height="12" fill="#2f6fcb"/><rect x="195" y="128" width="9" height="12" fill="#2f6fcb"/><rect x="209" y="128" width="9" height="12" fill="#2f6fcb"/><rect x="223" y="128" width="9" height="12" fill="#2f6fcb"/><path d="M0 146 Q70 118 160 136 T252 128 V170 H0Z" fill="#35a03a"/><path d="M0 158 Q90 134 252 150 V170 H0Z" fill="#7fd36a"/><rect x="22.5" y="138" width="3" height="14" fill="#6a4a2a"/><circle cx="24" cy="138" r="13" fill="#2f8f3a"/><circle cx="21" cy="135" r="7.15" fill="#4fb554"/><rect x="50.5" y="142" width="3" height="14" fill="#6a4a2a"/><circle cx="52" cy="142" r="10" fill="#2f8f3a"/><circle cx="49" cy="139" r="5.5" fill="#4fb554"/><rect x="204.5" y="134" width="3" height="14" fill="#6a4a2a"/><circle cx="206" cy="134" r="14" fill="#2f8f3a"/><circle cx="203" cy="131" r="7.700000000000001" fill="#4fb554"/><rect x="230.5" y="140" width="3" height="14" fill="#6a4a2a"/><circle cx="232" cy="140" r="11" fill="#2f8f3a"/><circle cx="229" cy="137" r="6.050000000000001" fill="#4fb554"/><rect x="118.5" y="144" width="3" height="14" fill="#6a4a2a"/><circle cx="120" cy="144" r="9" fill="#2f8f3a"/><circle cx="117" cy="141" r="4.95" fill="#4fb554"/></svg></div>
+  <div id="sideFoot"><div id="coName"></div></div>
+  <div class="userbox"><div class="av"><svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg></div><div><b id="uName">Administrator</b><small>Administrator</small></div></div>
+</aside>
+<div class="shell">
+<div class="pagehead noprint" id="pagehead"></div>
 <main id="app"></main>
+<div class="foot noprint"><span>Your Property Management, Made Easy</span><svg viewBox="0 0 300 80"><path d="M40 80 L110 0 H150 L80 80Z" fill="#0d3a82"/><path d="M95 80 L165 0 H195 L125 80Z" fill="#2d9a2d"/><path d="M150 80 L220 0 H250 L180 80Z" fill="#2f78d8"/><path d="M205 80 L275 0 H300 V80Z" fill="#a9c9f3"/></svg></div>
+</div>
 <div id="printArea"></div>
 <script>
 /* ============ helpers ============ */
@@ -103,13 +151,15 @@ const DOCTYPES=['Land title / lease certificate','Sale agreement','Notary deed',
 const TAXKINDS=['Property tax','Land lease fee','Rental income tax','Trading licence (Ipatante)','Insurance premium','Other'];
 const KEY='softproperty_v1';
 let mem=null;
-const blank=()=>({v:1,props:[],lastBackup:'',settings:{name:'',remind:60,share:50,brackets:[[180000,0],[1000000,20],[null,30]],sale:{reg:2,unreg:2.5,min:5000000}}});
+const blank=()=>({v:1,props:[],lastBackup:'',settings:{name:'',remind:60,share:50,brackets:[[180000,0],[1000000,20],[null,30]],sale:{reg:2,unreg:2.5,min:5000000},pen:{int:1.5,sur:10,cap:100000,decl:40},agriExcess:true,user:'Olivier Nifasha'}});
 let db=blank();
-function load(){try{const r=localStorage.getItem(KEY);if(r){db=Object.assign(blank(),JSON.parse(r));db.settings=Object.assign(blank().settings,db.settings||{});}}catch(e){if(mem)db=mem}}
+/* Starter properties (from the RRA UPI screens, 22/12/2026) — added once, the first time the app opens on a device with no data. */
+const SEED=[{"id": "7896fe58b", "name": "Gikondo, Rebero — plot 1118", "type": "Land plot", "upi": "1/03/03/01/1118", "use": "Residential", "status": "Owned", "province": "Kigali City", "district": "Kicukiro", "sector": "Gikondo", "cell": "Kagunga", "village": "Rebero", "size": 554, "owner": "MIHIGO ERIC", "acqDate": "2014-04-15", "acqHow": "", "titleType": "", "notes": "From the RRA eTax UPI list (22/12/2026). Date acquired = “Date of receipt (NLA)”. RRA use: Residentials. Check whether a building stands on it — if yes, change the type to House and enter the market value for the tax estimate.", "share": 100, "docs": [], "taxes": [], "units": [], "leases": []}, {"id": "867dc0af9", "name": "Gikondo, Rebero — plot 1119", "type": "Land plot", "upi": "1/03/03/01/1119", "use": "Residential", "status": "Owned", "province": "Kigali City", "district": "Kicukiro", "sector": "Gikondo", "cell": "Kagunga", "village": "Rebero", "size": 494, "owner": "MIHIGO ERIC", "acqDate": "2014-04-15", "acqHow": "", "titleType": "", "notes": "From the RRA eTax UPI list (22/12/2026). Date acquired = “Date of receipt (NLA)”. RRA use: Residential - Individual Land.", "share": 100, "docs": [], "taxes": [], "units": [], "leases": []}, {"id": "d3cd96329", "name": "Kigali, Kadobogo — plot 6177", "type": "Land plot", "upi": "1/01/03/01/6177", "use": "Residential", "status": "Owned", "province": "Kigali City", "district": "Nyarugenge", "sector": "Kigali", "cell": "Kigali", "village": "Kadobogo", "size": 159, "owner": "MIHIGO ERIC", "acqDate": "2026-06-19", "acqHow": "", "titleType": "", "notes": "From the RRA eTax UPI list (22/12/2026). Date acquired = “Date of receipt (NLA)”. RRA use: Residentials. Received from NLA on 19/06/2026. Check whether a building stands on it.", "share": 100, "docs": [], "taxes": [], "units": [], "leases": []}, {"id": "6a3eac760", "name": "Kamonyi, Runda — plot 190", "type": "Farm / agricultural land", "upi": "2/08/12/05/190", "use": "Agricultural", "status": "Owned", "province": "Southern", "district": "Kamonyi", "sector": "Runda", "cell": "Ruyenzi", "village": "Nyabitare", "size": 635, "owner": "MIHIGO ERIC", "acqDate": "2023-07-22", "acqHow": "", "titleType": "", "notes": "From the RRA eTax UPI list (22/12/2026). Date acquired = “Date of receipt (NLA)”. RRA use: Agriculture - Individual Land.", "share": 100, "docs": [], "taxes": [], "units": [], "leases": []}, {"id": "1cdd56335", "name": "Kamonyi, Runda — plot 192", "type": "Land plot", "upi": "2/08/12/05/192", "use": "Residential", "status": "Owned", "province": "Southern", "district": "Kamonyi", "sector": "Runda", "cell": "Ruyenzi", "village": "Nyabitare", "size": 611, "owner": "MIHIGO ERIC", "acqDate": "2020-08-25", "acqHow": "", "titleType": "", "notes": "From the RRA eTax UPI list (22/12/2026). Date acquired = “Date of receipt (NLA)”. RRA use: Residential - Individual Land.", "share": 100, "docs": [], "taxes": [], "units": [], "leases": []}, {"id": "68cea497b", "name": "Kayonza, Gahini — plot 931 (forestry)", "type": "Farm / agricultural land", "upi": "5/04/01/04/931", "use": "Forestry", "status": "Owned", "province": "Eastern", "district": "Kayonza", "sector": "Gahini", "cell": "Urugarama", "village": "Akamuyenzi", "size": 7109, "owner": "BAGANINEZA ANASTASE", "acqDate": "2023-10-18", "acqHow": "", "titleType": "", "notes": "From the RRA eTax UPI list (22/12/2026). Date acquired = “Date of receipt (NLA)”. RRA shows this UPI under the name BAGANINEZA ANASTASE, not under the account holder — check whether the transfer into your name is complete.", "share": 100, "docs": [], "taxes": [], "units": [], "leases": []}, {"id": "62c3fd2ff", "name": "Kayonza, Gahini — plot 5376 (agriculture)", "type": "Farm / agricultural land", "upi": "5/04/01/04/5376", "use": "Agricultural", "status": "Owned", "province": "Eastern", "district": "Kayonza", "sector": "Gahini", "cell": "Urugarama", "village": "Urugarama", "size": 20632, "owner": "BAGANINEZA ANASTASE", "acqDate": "2023-10-18", "acqHow": "", "titleType": "", "notes": "From the RRA eTax UPI list (22/12/2026). Date acquired = “Date of receipt (NLA)”. RRA shows this UPI under the name BAGANINEZA ANASTASE, not under the account holder — check the transfer. At 20,632 m² (2.06 ha) it is above the 2-hectare exemption limit for agricultural land.", "share": 100, "docs": [], "taxes": [], "units": [], "leases": []}];
+function load(){try{const r=localStorage.getItem(KEY);if(!r){db.props=JSON.parse(JSON.stringify(SEED));db.seeded=true;save();return}if(r){db=Object.assign(blank(),JSON.parse(r));db.settings=Object.assign(blank().settings,db.settings||{});}}catch(e){if(mem)db=mem}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){mem=db;toast('Could not save on this browser — export a backup now.')}}
 function toast(t){const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1d2433;color:#fff;padding:10px 18px;border-radius:10px;z-index:99;font-size:13px';document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
 const P=id=>db.props.find(p=>p.id===id);
-let view={page:'dash',id:null,tab:'details',rep:'register',year:new Date().getFullYear(),q:'',ftype:'',fowner:'',lease:null};
+let view={tyear:null,page:'dash',id:null,tab:'details',rep:'register',year:new Date().getFullYear(),q:'',ftype:'',fowner:'',lease:null};
 
 /* ============ calculations ============ */
 function taxInfo(t){const out=num(t.amount)-num(t.paid);let s,c;
@@ -131,15 +181,27 @@ function rentReceived(p,y){let a=0;(p.leases||[]).forEach(l=>(l.payments||[]).fo
 function rentalTax(received){const taxable=received*db.settings.share/100;let tax=0,prev=0;
   db.settings.brackets.forEach(([lim,rate])=>{const up=lim==null||lim===''?Infinity:num(lim);const amt=Math.max(0,Math.min(taxable,up)-prev);tax+=amt*num(rate)/100;prev=up});
   return {taxable,tax}}
-function ptCalc(p){const land=isLand(p.type),size=num(p.size),val=num(p.estValue);
+/* ---- Rwandan rules: due dates, working-day shift, late charges ---- */
+const HOLS=['01-01','01-02','02-01','04-07','05-01','07-01','07-04','08-15','12-25','12-26'];
+function addD(iso,n){const d=new Date(iso+'T00:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
+function bizDay(iso){let d=iso;for(let i=0;i<10;i++){const w=new Date(d+'T00:00:00').getDay();if(w===0||w===6||HOLS.includes(d.slice(5)))d=addD(d,1);else break}return d}
+function dueFor(kind,y){y=+y||new Date().getFullYear();const m={'Property tax':y+'-12-31','Land lease fee':y+'-03-31','Rental income tax':(y+1)+'-01-31','Trading licence (Ipatante)':y+'-01-31'};return bizDay(m[kind]||y+'-12-31')}
+const PEN_KINDS=['Property tax','Rental income tax','Trading licence (Ipatante)'];
+function penOf(t,asOf){asOf=asOf||today();const out=Math.max(0,num(t.amount)-num(t.paid)),z={int:0,sur:0,decl:0,months:0,total:0,out};
+  if(out<=0.5||!t.due||t.due>=asOf||!PEN_KINDS.includes(t.kind))return z;
+  const a=asOf.split('-').map(Number),d=t.due.split('-').map(Number);let m=(a[0]*12+a[1])-(d[0]*12+d[1]);if(a[2]>d[2])m++;if(m<1)m=1;
+  const P=db.settings.pen,int=out*P.int/100*m,sur=Math.min(out*P.sur/100,num(P.cap)),decl=t.lateDecl==='yes'?num(t.amount)*P.decl/100:0;
+  return {int,sur,decl,months:m,total:int+sur+decl,out}}
+function ptCalc(p){const land=isLand(p.type),size=num(p.size),val=num(p.estValue),agri=/agri|forest/i.test(p.use||'');
   if(p.ptExempt)return {tax:0,ex:1,why:'Exempt — '+(PT_EX[p.ptExempt]||'')};
-  if(land&&/agri|forest/i.test(p.use||'')&&size>0&&size<=20000)return {tax:0,ex:1,why:'Exempt — agriculture / forestry land of 2 hectares or less ('+money(size)+' m²)'};
+  if(land&&agri&&size>0&&size<=20000)return {tax:0,ex:1,why:'Exempt — agriculture / livestock / forestry land of 2 hectares or less ('+money(size)+' m²)'};
   if(!land){let r=num(p.ptRate),u=p.use||'';if(!(r>0))r=/commercial|mixed/i.test(u)?0.3:(/industrial/i.test(u)?0.1:0.5);
     if(!(val>0))return {tax:0,need:'Enter the estimated market value (building and plot) in Edit to work out the tax.'};
     return {tax:val*r/100,why:r+'% of the market value '+money(val)+' RWF (building and its plot)'}}
-  if(p.ptLandRate===''||p.ptLandRate==null)return {tax:0,need:'Land is taxed per m² (RWF 0 to 80, the rate depends on your district and the land\'s classification). Enter the rate on your notice in Edit — or tick an exemption if one applies.'};
-  const lr=num(p.ptLandRate),k=p.ptSurcharge==='yes'?2:1;
-  return {tax:size*lr*k,why:money(size)+' m² × RWF '+lr+' per m²'+(k===2?' × 2 (undeveloped plot surcharge +100%)':'')}}
+  if(p.ptLandRate===''||p.ptLandRate==null)return {tax:0,need:'Land is taxed per m² (RWF 0 to 80 — the rate depends on your district and the land\'s classification). Enter the rate on your notice in Edit, or tick an exemption if one applies.'};
+  const lr=num(p.ptLandRate),k=p.ptSurcharge==='yes'?2:1;let area=size,ex='';
+  if(agri&&size>20000&&db.settings.agriExcess!==false){area=size-20000;ex=money(size)+' m² − 20,000 m² (2 ha exempt) = '+money(area)+' m² × '}
+  return {tax:area*lr*k,why:(ex||money(area)+' m² × ')+'RWF '+lr+' per m²'+(k===2?' × 2 (undeveloped plot surcharge +100%)':'')}}
 function saleTax(price,registered){const S=db.settings.sale,rate=registered?S.reg:S.unreg;
   if(price<=num(S.min))return {rate,tax:0,why:'Sale price is not above '+money(S.min)+' RWF'};
   return {rate,tax:price*rate/100,why:rate+'% of the sale price'}}
@@ -169,6 +231,8 @@ function form(title,fields,vals,onSave,note){
   const m=document.createElement('div');m.className='modal';
   m.innerHTML=`<div class="box"><h3>${esc(title)}</h3>${note?`<div class="note">${note}</div>`:''}<div class="grid">${fields.map(f=>fld(f,vals||{})).join('')}</div><div class="bar"><button class="btn ghost" data-x>Cancel</button><button class="btn g" data-ok>Save</button></div></div>`;
   document.body.appendChild(m);
+  if(fields.some(f=>f.k==='due')&&fields.some(f=>f.k==='kind')){let touched=!!(vals&&vals.id);const kd=m.querySelector('[name=kind]'),yr=m.querySelector('[name=year]'),du=m.querySelector('[name=due]');
+    du.addEventListener('input',()=>touched=true);const set=()=>{if(!touched)du.value=dueFor(kd.value,yr.value)};kd.addEventListener('change',set);yr.addEventListener('input',set)}
   const close=()=>m.remove();
   m.querySelector('[data-x]').onclick=close;
   m.querySelector('[data-ok]').onclick=()=>{const o={};
@@ -195,6 +259,7 @@ function propFields(){return [
  {k:'ptExempt',l:'Exemption',t:'select',o:[['','None — taxable']].concat(Object.entries(PT_EX)),full:1},
  {k:'ptRate',l:'Rate on market value % (empty = by use: 0.5 residential, 0.3 commercial, 0.1 industrial)',t:'number'},{k:'ptLandRate',l:'Land tax per m² (RWF 0–80, set by your district)',t:'number'},
  {k:'ptSurcharge',l:'Undeveloped plot surcharge (+100%)',t:'select',o:[['','No'],['yes','Yes']]},
+ {k:'leaseFee',l:'Land lease fee per year (RWF, from your notice)',t:'number'},
  {k:'notes',l:'Notes',t:'textarea',full:1}]}
 function editProp(id){const p=id?P(id):null;
   form(p?'Edit property':'Add a property',propFields(),p||{type:'Land plot',use:'Residential',status:'Owned',share:100,acqHow:'Purchase',titleType:TITLES[0]},o=>{
@@ -203,7 +268,7 @@ function editProp(id){const p=id?P(id):null;
 function crud(pid,list,fields,def,title,after){return (iid)=>{const p=P(pid),it=iid?p[list].find(x=>x.id===iid):null;
   form((it?'Edit ':'Add ')+title,fields,it||def,o=>{if(it)Object.assign(it,o);else p[list].push(Object.assign({id:uid()},o));save();render()},after)}}
 const docFields=()=>[{k:'type',l:'Document',t:'select',o:DOCTYPES},{k:'ref',l:'Reference / number'},{k:'issued',l:'Issued on',t:'date'},{k:'expiry',l:'Expires on (if any)',t:'date'},{k:'where',l:'Where the original is kept',full:1,ph:'e.g. office safe, bank, lawyer'},{k:'note',l:'Note',t:'textarea',full:1}];
-const taxFields=()=>[{k:'kind',l:'Tax / fee',t:'select',o:TAXKINDS},{k:'year',l:'Year',t:'number'},{k:'due',l:'Last day to pay',t:'date',req:1},{k:'amount',l:'Amount due (RWF)',t:'number',req:1},{k:'paid',l:'Amount paid so far',t:'number'},{k:'paidDate',l:'Date paid',t:'date'},{k:'ref',l:'Payment / receipt reference'},{k:'note',l:'Note',t:'textarea',full:1}];
+const taxFields=()=>[{k:'kind',l:'Tax / fee',t:'select',o:TAXKINDS},{k:'year',l:'Year',t:'number'},{k:'due',l:'Last day to pay',t:'date',req:1},{k:'amount',l:'Amount due (RWF)',t:'number',req:1},{k:'paid',l:'Amount paid so far',t:'number'},{k:'paidDate',l:'Date paid',t:'date'},{k:'ref',l:'Payment / receipt reference'},{k:'lateDecl',l:'Declared late?',t:'select',o:[['','No — declared on time'],['yes','Yes — adds the late-declaration penalty']]},{k:'note',l:'Note',t:'textarea',full:1}];
 const unitFields=()=>[{k:'name',l:'Unit / room / shop name',req:1},{k:'size',l:'Size (m²)',t:'number'},{k:'note',l:'Note',t:'textarea',full:1}];
 function leaseFields(p){return [{k:'tenant',l:'Tenant name',req:1},{k:'phone',l:'Phone'},{k:'unit',l:'Unit',t:'select',o:[['','Whole property']].concat((p.units||[]).map(u=>[u.name,u.name]))},{k:'rent',l:'Rent per month (RWF)',t:'number',req:1},
  {k:'start',l:'Rent counted from (first month)',t:'date',req:1},{k:'end',l:'Tenancy ends (if fixed)',t:'date'},{k:'deposit',l:'Deposit held (RWF)',t:'number'},{k:'active',l:'Status',t:'select',o:[['true','Active'],['false','Ended']]},{k:'note',l:'Note',t:'textarea',full:1}]}
@@ -235,7 +300,7 @@ function vDash(){const ps=db.props,al=alerts();
    <div class="card t"><div class="k">Estimated value</div><div class="v">${money(val)}</div><div class="s">RWF (value, or cost if no estimate)</div></div>
    <div class="card p"><div class="k">Tenants</div><div class="v">${units}</div><div class="s">rent roll ${money(roll)} / month</div></div>
    <div class="card r"><div class="k">Rent arrears</div><div class="v">${money(arr)}</div><div class="s">RWF owed by tenants</div></div>
-   <div class="card o"><div class="k">Taxes & fees unpaid</div><div class="v">${money(taxOut)}</div><div class="s">RWF outstanding</div></div>
+   <div class="card o" data-nav="taxdue" style="cursor:pointer" title="Open Tax to pay"><div class="k">Taxes & fees unpaid</div><div class="v">${money(taxOut)}</div><div class="s">RWF outstanding</div></div>
   </div>
   <div style="display:grid;grid-template-columns:minmax(300px,3fr) minmax(260px,2fr);gap:16px">
    <div class="panel"><h2>⚠ Needs attention (${al.length})</h2>${al.length?al.slice(0,12).map(a=>`<div class="alert ${a.lvl}" data-open="${a.pid}" data-tab="${a.tab}"><div><b>${esc(a.name)}</b><br><span style="font-size:13px">${esc(a.text)}</span></div></div>`).join('')+(al.length>12?`<p class="sub"><a href="#" data-nav="remind">See all ${al.length} reminders</a></p>`:''):'<div class="empty">✅ Nothing is overdue or about to expire.</div>'}</div>
@@ -248,18 +313,18 @@ function vProps(){let ps=db.props.slice();
   if(q)ps=ps.filter(p=>[p.name,p.upi,p.owner,p.district,p.sector,p.cell,p.village,p.titleRef].join(' ').toLowerCase().includes(q));
   if(view.ftype)ps=ps.filter(p=>p.type===view.ftype);if(view.fowner)ps=ps.filter(p=>p.owner===view.fowner);
   const owners=[...new Set(db.props.map(p=>p.owner).filter(Boolean))].sort();
-  return `<div class="row"><h1 style="margin:0 12px 0 0">Properties</h1><button class="btn g" data-add="prop">＋ Add a property</button><button class="btn ghost" data-csv="register">⬇ Export CSV</button></div>
-  <div class="row noprint"><input id="q" placeholder="Search name, UPI, owner, place…" value="${esc(view.q)}" style="min-width:260px"><select id="ft"><option value="">All types</option>${PTYPES.map(t=>`<option ${view.ftype===t?'selected':''}>${t}</option>`).join('')}</select><select id="fo"><option value="">All owners</option>${owners.map(o=>`<option ${view.fowner===o?'selected':''}>${esc(o)}</option>`).join('')}</select></div>
+  return `<div class="row band"><h1 style="margin:0 12px 0 0">Properties</h1><button class="btn g" data-add="prop"><svg viewBox="0 0 24 24"><path d="${IC_ADD}"/></svg>Add a property</button><button class="btn ghost" data-csv="register"><svg viewBox="0 0 24 24"><path d="${IC_DL}"/></svg>Export CSV</button></div>
+  <div class="row band noprint"><input id="q" placeholder="Search name, UPI, owner, place…" value="${esc(view.q)}" style="min-width:260px"><select id="ft"><option value="">All types</option>${PTYPES.map(t=>`<option ${view.ftype===t?'selected':''}>${t}</option>`).join('')}</select><select id="fo"><option value="">All owners</option>${owners.map(o=>`<option ${view.fowner===o?'selected':''}>${esc(o)}</option>`).join('')}</select></div>
   <div class="panel" style="padding:0;overflow-x:auto"><table id="regTbl"><thead><tr><th>Property</th><th>Type</th><th>UPI</th><th>Location</th><th class="n">Size m²</th><th>Owner</th><th class="n">Value (RWF)</th><th class="n">Rent / month</th><th>Alerts</th></tr></thead><tbody>
-  ${ps.length?ps.map(p=>{const a=alerts(p.id),bad=a.filter(x=>x.lvl==='bad').length,w=a.length-bad;return `<tr class="click" data-open="${p.id}"><td><b>${esc(p.name)}</b>${p.status&&p.status!=='Owned'?` ${chip(p.status,'gray')}`:''}</td><td>${esc(p.type)}</td><td>${esc(p.upi)}</td><td>${locText(p)}</td><td class="n">${p.size?money(p.size):''}</td><td>${esc(p.owner)}${num(p.share)&&num(p.share)<100?` (${num(p.share)}%)`:''}</td><td class="n">${money(propValue(p))}</td><td class="n">${propRent(p).roll?money(propRent(p).roll):''}</td><td>${bad?chip(bad+' urgent','bad')+' ':''}${w?chip(w+' soon','warn'):''}${!a.length?chip('OK','ok'):''}</td></tr>`}).join(''):`<tr><td colspan="9" class="empty">${db.props.length?'No property matches the filter.':'No property yet — press “Add a property”.'}</td></tr>`}
+  ${ps.length?ps.map(p=>{const a=alerts(p.id),bad=a.filter(x=>x.lvl==='bad').length,w=a.length-bad;return `<tr class="click" data-open="${p.id}"><td><b>${esc(p.name)}</b>${p.status&&p.status!=='Owned'?` ${chip(p.status,'gray')}`:''}</td><td>${esc(p.type)}</td><td>${esc(p.upi)}</td><td>${locText(p)}</td><td class="n">${p.size?money(p.size):''}</td><td>${esc(p.owner)}${num(p.share)&&num(p.share)<100?` (${num(p.share)}%)`:''}</td><td class="n">${propValue(p)?money(propValue(p)):''}</td><td class="n">${propRent(p).roll?money(propRent(p).roll):''}</td><td>${bad?chip(bad+' urgent','bad')+' ':''}${w?chip(w+' soon','warn'):''}${!a.length?chip('OK','ok'):''}</td></tr>`}).join(''):`<tr><td colspan="9" class="empty"><svg class="illus" viewBox="0 0 220 150"><ellipse cx="110" cy="132" rx="90" ry="9" fill="#d5e4f7"/><path d="M40 120 Q50 70 80 60 Q100 30 135 50 Q170 45 178 85 Q190 100 175 120Z" fill="#e3eefb"/><rect x="62" y="64" width="96" height="58" fill="#fff" stroke="#c9d8ee"/><path d="M52 66 L110 24 L168 66Z" fill="#1a4fb0"/><rect x="72" y="80" width="18" height="18" fill="#2f78d8"/><rect x="130" y="80" width="18" height="18" fill="#2f78d8"/><rect x="100" y="90" width="20" height="32" fill="#10408f"/><rect x="99" y="42" width="22" height="16" fill="#2f78d8"/><rect x="146" y="30" width="9" height="20" fill="#10408f"/><circle cx="52" cy="102" r="16" fill="#2f8f3a"/><rect x="50" y="108" width="4" height="16" fill="#6a4a2a"/><circle cx="168" cy="100" r="15" fill="#4fb554"/><circle cx="150" cy="112" r="20" fill="#1a62d0"/><rect x="148" y="112" width="4" height="12" fill="#fff"/><circle cx="150" cy="104" r="2.6" fill="#fff"/><path d="M30 126 H190" stroke="#46b34a" stroke-width="5" stroke-linecap="round"/></svg><div style="font-size:21px;font-weight:800;color:#10408f">${db.props.length?'No property matches the filter.':'No property yet — press “Add a property”.'}</div></td></tr>`}
   </tbody></table></div>`}
 
 function tblDocs(p,ro){const l=(p.docs||[]).slice().sort((a,b)=>String(a.expiry||'9999').localeCompare(String(b.expiry||'9999')));
   return `<table><thead><tr><th>Document</th><th>Reference</th><th>Issued</th><th>Expires</th><th>Status</th><th>Kept at</th>${ro?'':'<th></th>'}</tr></thead><tbody>${l.length?l.map(d=>{let st=chip('No expiry','gray');if(d.expiry){const n=dayDiff(today(),d.expiry);st=n<0?chip('Expired','bad'):n<=db.settings.remind?chip(n+' days left','warn'):chip('Valid','ok')}
    return `<tr><td><b>${esc(d.type)}</b>${d.note?`<br><span style="font-size:12px;color:var(--soft)">${esc(d.note)}</span>`:''}</td><td>${esc(d.ref)}</td><td>${dmy(d.issued)}</td><td>${dmy(d.expiry)}</td><td>${st}</td><td>${esc(d.where)}</td>${ro?'':`<td style="white-space:nowrap"><button class="btn ghost sm" data-edit="doc" data-p="${p.id}" data-i="${d.id}">Edit</button> <button class="btn ghost sm" data-del="docs" data-p="${p.id}" data-i="${d.id}">✕</button></td>`}</tr>`}).join(''):`<tr><td colspan="7" class="empty">No documents recorded.</td></tr>`}</tbody></table>`}
-function tblTaxes(p,ro){const l=(p.taxes||[]).slice().sort((a,b)=>String(b.due).localeCompare(String(a.due)));let ta=0,tp=0;
-  return `<table><thead><tr><th>Tax / fee</th><th>Year</th><th>Due</th><th class="n">Amount</th><th class="n">Paid</th><th class="n">Outstanding</th><th>Status</th><th>Paid on / ref</th>${ro?'':'<th></th>'}</tr></thead><tbody>${l.length?l.map(t=>{const i=taxInfo(t);ta+=num(t.amount);tp+=num(t.paid);
-   return `<tr><td><b>${esc(t.kind)}</b></td><td>${esc(t.year)}</td><td>${dmy(t.due)}</td><td class="n">${money(t.amount)}</td><td class="n">${money(t.paid)}</td><td class="n">${money(i.out)}</td><td>${chip(i.s,i.c)}</td><td>${dmy(t.paidDate)} ${esc(t.ref)}</td>${ro?'':`<td style="white-space:nowrap">${i.out>0.5?`<button class="btn g sm" data-paytax="${t.id}" data-p="${p.id}">Mark paid</button> `:''}<button class="btn ghost sm" data-edit="tax" data-p="${p.id}" data-i="${t.id}">Edit</button> <button class="btn ghost sm" data-del="taxes" data-p="${p.id}" data-i="${t.id}">✕</button></td>`}</tr>`}).join(''):`<tr><td colspan="9" class="empty">No taxes or fees recorded.</td></tr>`}</tbody>${l.length?`<tfoot><tr><td colspan="3">Total</td><td class="n">${money(ta)}</td><td class="n">${money(tp)}</td><td class="n">${money(ta-tp)}</td><td colspan="${ro?2:3}"></td></tr></tfoot>`:''}</table>`}
+function tblTaxes(p,ro){const l=(p.taxes||[]).slice().sort((a,b)=>String(b.due).localeCompare(String(a.due)));let ta=0,tp=0,tl=0;
+  return `<table><thead><tr><th>Tax / fee</th><th>Year</th><th>Due</th><th class="n">Amount</th><th class="n">Paid</th><th class="n">Outstanding</th><th class="n">Late charges</th><th>Status</th><th>Paid on / ref</th>${ro?'':'<th></th>'}</tr></thead><tbody>${l.length?l.map(t=>{const i=taxInfo(t),pn=penOf(t);ta+=num(t.amount);tp+=num(t.paid);tl+=pn.total;
+   return `<tr><td><b>${esc(t.kind)}</b></td><td>${esc(t.year)}</td><td>${dmy(t.due)}</td><td class="n">${money(t.amount)}</td><td class="n">${money(t.paid)}</td><td class="n">${money(i.out)}</td><td class="n" title="${pn.total?pn.months+' month(s) × '+db.settings.pen.int+'% interest + '+db.settings.pen.sur+'% surcharge (max '+money(db.settings.pen.cap)+')'+(pn.decl?' + late-declaration penalty':''):''}">${pn.total?money(pn.total):''}</td><td>${chip(i.s,i.c)}</td><td>${dmy(t.paidDate)} ${esc(t.ref)}</td>${ro?'':`<td style="white-space:nowrap">${i.out>0.5?`<button class="btn g sm" data-paytax="${t.id}" data-p="${p.id}">Mark paid</button> `:''}<button class="btn ghost sm" data-edit="tax" data-p="${p.id}" data-i="${t.id}">Edit</button> <button class="btn ghost sm" data-del="taxes" data-p="${p.id}" data-i="${t.id}">✕</button></td>`}</tr>`}).join(''):`<tr><td colspan="10" class="empty">No taxes or fees recorded.</td></tr>`}</tbody>${l.length?`<tfoot><tr><td colspan="3">Total</td><td class="n">${money(ta)}</td><td class="n">${money(tp)}</td><td class="n">${money(ta-tp)}</td><td class="n">${tl?money(tl):''}</td><td colspan="${ro?2:3}"></td></tr></tfoot>`:''}</table>`}
 function tblLeases(p,ro){const l=p.leases||[];
   return `<table><thead><tr><th>Tenant</th><th>Unit</th><th class="n">Rent / month</th><th>From</th><th>Paid through</th><th class="n">Arrears</th><th>Status</th>${ro?'':'<th></th>'}</tr></thead><tbody>${l.length?l.map(x=>{const c=leaseCalc(x),act=x.active!==false&&!(x.end&&x.end<today());
    return `<tr><td><b>${esc(x.tenant)}</b>${x.phone?`<br><span style="font-size:12px;color:var(--soft)">${esc(x.phone)}</span>`:''}</td><td>${esc(x.unit||'Whole property')}</td><td class="n">${money(x.rent)}</td><td>${mLabel((x.start||'').slice(0,7))}${x.end?` → ${dmy(x.end)}`:''}</td><td>${c.through?mLabel(c.through):'—'}</td><td class="n" style="${c.arrears>=1?'color:#c0392b;font-weight:700':''}">${c.arrears>=1?money(c.arrears):(c.advance>=1?'+'+money(c.advance)+' advance':'–')}</td><td>${act?chip('Active','ok'):chip('Ended','gray')}</td>${ro?'':`<td style="white-space:nowrap"><button class="btn sm" data-lease="${x.id}">Payments</button> <button class="btn g sm" data-pay="${x.id}" data-p="${p.id}">＋ Rent</button> <button class="btn ghost sm" data-edit="lease" data-p="${p.id}" data-i="${x.id}">Edit</button> <button class="btn ghost sm" data-del="leases" data-p="${p.id}" data-i="${x.id}">✕</button></td>`}</tr>`}).join(''):`<tr><td colspan="8" class="empty">No tenant recorded.</td></tr>`}</tbody></table>`}
@@ -282,19 +347,68 @@ function vProp(){const p=P(view.id);if(!p){view.page='props';return vProps()}
       <p class="sub" style="margin:8px 0 0;font-size:12px">An estimate from the rules you gave (0.5% residential, 0.3% commercial, 0.1% industrial on market value; land RWF 0–80 per m²). The amount on your RRA / district notice is the one to pay.</p></div>
     <div class="panel" style="background:#fff8ec;border-color:#f0d9a8"><h2>If you sell — transfer tax</h2><div class="row"><input id="salePrice" type="number" placeholder="Sale price (RWF)" style="min-width:200px"><select id="saleReg"><option value="0">Seller not registered for income tax (${db.settings.sale.unreg}%)</option><option value="1">Seller registered for income tax (${db.settings.sale.reg}%)</option></select><b id="saleOut" style="font-size:18px;color:#c0392b"></b></div>
       <p class="sub" style="margin:0;font-size:12px">Estimate: rate × sale price, only when the price is above ${money(db.settings.sale.min)} RWF. The official figure is the one the eTax “real estate sold” form calculates. Rates are in Settings.</p></div>
-    <div class="row"><h2 style="margin:0">Taxes & fees</h2><button class="btn g" data-add="tax" data-p="${p.id}">＋ Add a tax / fee</button></div><div class="note">Dates and amounts come from your notice or RRA / district statement — the due date suggested for a new line is only a starting point, change it to the date on your notice.</div>${tblTaxes(p)}`}
+    <div class="row"><h2 style="margin:0">Taxes & fees</h2><button class="btn g" data-add="tax" data-p="${p.id}">＋ Add a tax / fee</button></div><div class="note">Suggested last days to pay follow the Rwandan rules: property tax <b>31 December</b> of the year, land lease fee <b>31 March</b>, rental income tax and trading licence <b>31 January</b> (rental tax for a year: January of the next year). A date on a weekend or public holiday moves to the next working day. The amount is the one on your notice.</div>${tblTaxes(p)}`}
   if(view.tab==='rental'){const l=view.lease?(p.leases||[]).find(x=>x.id===view.lease):null;
     body=`<div class="row"><h2 style="margin:0">Tenants</h2><button class="btn g" data-add="lease" data-p="${p.id}">＋ Add a tenant</button></div>${tblLeases(p)}${l?tblPays(p,l):''}
     <div class="row" style="margin-top:18px"><h2 style="margin:0">Units / rooms</h2><button class="btn" data-add="unit" data-p="${p.id}">＋ Add a unit</button></div>${tblUnits(p)}`}
   return `<div class="row noprint"><button class="btn ghost" data-nav="props">← All properties</button></div>
   <div class="phead"><div class="photo" style="${p.photo?`background-image:url(${p.photo})`:''}">${p.photo?'':(isLand(p.type)?'🌳':'🏢')}</div>
-   <div style="flex:1;min-width:240px"><h1>${esc(p.name)}</h1><div>${chip(p.type,'info')} ${p.upi?chip('UPI '+p.upi,'gray'):''} ${p.status&&p.status!=='Owned'?chip(p.status,'warn'):''} ${p.owner?chip(p.owner,'gray'):''}</div>
+   <div style="flex:1;min-width:240px"><h1 class="printonly">${esc(p.name)}</h1><div>${chip(p.type,'info')} ${p.upi?chip('UPI '+p.upi,'gray'):''} ${p.status&&p.status!=='Owned'?chip(p.status,'warn'):''} ${p.owner?chip(p.owner,'gray'):''}</div>
    <p class="sub" style="margin:6px 0 0">${locText(p)||'No location yet'} ${r.roll?` · rent ${money(r.roll)}/month`:''}</p></div>
    <div class="noprint" style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn ghost" data-photo="${p.id}">📷 Photo</button><button class="btn ghost" data-edit="prop" data-p="${p.id}">✎ Edit</button><button class="btn" data-sheet="${p.id}">🖨 Print sheet</button><button class="btn r" data-delprop="${p.id}">Delete</button></div></div>
   ${a.length?`<div class="panel" style="padding:10px">${a.map(x=>`<div class="alert ${x.lvl}" data-tab="${x.tab}" data-goto="1"><div>${esc(x.text)}</div></div>`).join('')}</div>`:''}
   <div class="tabs noprint">${tabs.map(([k,l])=>`<button class="${view.tab===k?'on':''}" data-tab="${k}">${l}</button>`).join('')}</div>
   <div class="panel">${body}</div>`}
 
+
+function taxYears(){const cy=new Date().getFullYear(),ys=new Set([cy-1,cy,cy+1]);db.props.forEach(p=>(p.taxes||[]).forEach(t=>{const y=+t.year||+String(t.due||'').slice(0,4);if(y)ys.add(y)}));return [...ys].sort((a,b)=>b-a)}
+function lineYear(t){return +t.year||+String(t.due||'').slice(0,4)||new Date().getFullYear()}
+function taxDueData(Y){const T=today(),cy=new Date().getFullYear(),all=Y==='all',yE=all?cy:+Y;
+  const rec=[];db.props.forEach(p=>(p.taxes||[]).forEach(t=>{const i=taxInfo(t);if(i.out<=0.5)return;if(!all&&lineYear(t)!==yE)return;const pn=penOf(t);rec.push({p,t,i,pn,days:t.due?dayDiff(T,t.due):99999,toPay:i.out+pn.total})}));
+  rec.sort((a,b)=>a.days-b.days);
+  const est=[],exempt=[],need=[],hasLine=(p,kind,y)=>(p.taxes||[]).some(t=>t.kind===kind&&lineYear(t)===y);
+  db.props.forEach(p=>{if(p.status==='Sold')return;const acq=+String(p.acqDate||'').slice(0,4);if(acq&&acq>yE)return;
+    const c=ptCalc(p);
+    if(!hasLine(p,'Property tax',yE)){if(c.ex)exempt.push({p,c});else if(c.need)need.push({p,c});else if(c.tax>0.5)est.push({kind:'Property tax',p,amt:c.tax,why:c.why,due:dueFor('Property tax',yE)})}
+    if(num(p.leaseFee)>0&&!hasLine(p,'Land lease fee',yE))est.push({kind:'Land lease fee',p,amt:num(p.leaseFee),why:'Annual land lease fee entered for this property',due:dueFor('Land lease fee',yE)})});
+  const byOwner={},recorded={},first={};
+  db.props.forEach(p=>{const o=p.owner||'(no owner)';first[o]=first[o]||p;const r=rentReceived(p,yE);if(r>0)byOwner[o]=(byOwner[o]||0)+r;(p.taxes||[]).forEach(t=>{if(t.kind==='Rental income tax'&&lineYear(t)===yE)recorded[o]=(recorded[o]||0)+num(t.amount)})});
+  const rt=Object.entries(byOwner).map(([o,r])=>{const e=rentalTax(r);return {owner:o,p:first[o],received:r,taxable:e.taxable,tax:e.tax,left:Math.max(0,e.tax-(recorded[o]||0)),due:dueFor('Rental income tax',yE)}}).filter(x=>x.left>0.5);
+  rt.forEach(x=>est.push({kind:'Rental income tax',p:x.p,owner:x.owner,amt:x.left,why:'Rent received in '+yE+': '+money(x.received)+' → taxable '+db.settings.share+'% = '+money(x.taxable)+', taxed on the brackets in Settings',due:x.due}));
+  est.forEach(e=>{e.pn=penOf({kind:e.kind,due:e.due,amount:e.amt,paid:0})});
+  const sum=f=>rec.filter(f).reduce((a,r)=>a+r.i.out,0);
+  const byYear={};db.props.forEach(p=>(p.taxes||[]).forEach(t=>{const y=lineYear(t),o=byYear[y]=byYear[y]||{y,amt:0,paid:0,out:0,late:0};o.amt+=num(t.amount);o.paid+=num(t.paid);const i=taxInfo(t);o.out+=i.out;o.late+=penOf(t).total}));
+  return {yE,all,rec,est,exempt,need,byYear:Object.values(byYear).sort((a,b)=>b.y-a.y),nBad:rec.filter(r=>r.i.c==='bad').length,bad:sum(r=>r.i.c==='bad'),warn:sum(r=>r.i.c==='warn'),
+    total:sum(()=>true),late:rec.reduce((a,r)=>a+r.pn.total,0),toPay:rec.reduce((a,r)=>a+r.toPay,0),estTotal:est.reduce((a,x)=>a+x.amt,0)}}
+function vTaxDue(){if(view.tyear==null)view.tyear=new Date().getFullYear();const Y=view.tyear,d=taxDueData(Y),R=db.settings.remind,P=db.settings.pen,yl=Y==='all'?'all years':String(Y);
+  const when=r=>r.days===99999?'no date':(r.days<0?`<b style="color:#c0392b">${-r.days} day(s) late</b>`:(r.days===0?'<b>today</b>':`in ${r.days} day(s)`));
+  const pnTitle=pn=>pn.total?`${pn.months} month(s) × ${P.int}% interest + ${P.sur}% surcharge (max ${money(P.cap)})${pn.decl?' + '+P.decl+'% late-declaration penalty':''}`:'';
+  return `<div class="row band"><button class="btn" data-print="1">🖨 Print / Save as PDF</button><button class="btn ghost" data-csv="rep">⬇ Export CSV</button><span style="margin-left:auto;font-size:13px;color:var(--soft)">As of <b>${dmy(today())}</b></span></div>
+  <div class="tabs noprint" style="margin-top:8px">${taxYears().map(y=>`<button class="${Y===y?'on':''}" data-ty="${y}">${y}</button>`).join('')}<button class="${Y==='all'?'on':''}" data-ty="all">All years</button></div>
+  <div class="cards">
+   <div class="card r"><div class="k">Overdue</div><div class="v">${money(d.bad)}</div><div class="s">${d.nBad} line(s) — pay first</div></div>
+   <div class="card o"><div class="k">Due within ${R} days</div><div class="v">${money(d.warn)}</div><div class="s">RWF</div></div>
+   <div class="card p"><div class="k">Late charges so far</div><div class="v">${money(d.late)}</div><div class="s">interest ${P.int}%/month + surcharge ${P.sur}%</div></div>
+   <div class="card"><div class="k">Recorded — to pay today</div><div class="v">${money(d.toPay)}</div><div class="s">${d.rec.length} line(s), tax + late charges, RWF</div></div>
+   <div class="card t"><div class="k">Estimated ${d.yE}, not recorded</div><div class="v">${money(d.estTotal)}</div><div class="s">RWF — property, land lease, rental income tax</div></div>
+  </div>
+  <div class="panel" id="repArea" style="overflow-x:auto"><h2>Recorded taxes and fees to pay — ${yl}</h2>
+  <table><thead><tr><th>Property</th><th>Tax / fee</th><th>Year</th><th>Last day to pay</th><th>When</th><th class="n">Tax due</th><th class="n">Late charges</th><th class="n">To pay today</th><th>Status</th><th class="noprint"></th></tr></thead><tbody>
+  ${d.rec.length?d.rec.map(r=>`<tr><td><b>${esc(r.p.name)}</b><br><span style="font-size:12px;color:var(--soft)">${esc(r.p.upi)}</span></td><td>${esc(r.t.kind)}</td><td>${esc(lineYear(r.t))}</td><td>${dmy(r.t.due)}</td><td>${when(r)}</td><td class="n">${money(r.i.out)}</td><td class="n" title="${esc(pnTitle(r.pn))}">${r.pn.total?money(r.pn.total):''}</td><td class="n"><b>${money(r.toPay)}</b></td><td>${chip(r.i.s,r.i.c)}</td><td class="noprint" style="white-space:nowrap"><button class="btn g sm" data-paytax="${r.t.id}" data-p="${r.p.id}">Mark paid</button> <button class="btn ghost sm" data-open="${r.p.id}" data-tab="taxes">Open</button></td></tr>`).join(''):`<tr><td colspan="10" class="empty">✅ No recorded tax or fee is waiting for payment for ${yl}.</td></tr>`}</tbody>${d.rec.length?`<tfoot><tr><td colspan="5">Total</td><td class="n">${money(d.total)}</td><td class="n">${money(d.late)}</td><td class="n">${money(d.toPay)}</td><td colspan="2"></td></tr></tfoot>`:''}</table></div>
+  ${d.all?`<div class="panel" style="overflow-x:auto"><h2>Year by year</h2><table><thead><tr><th>Year</th><th class="n">Recorded</th><th class="n">Paid</th><th class="n">Outstanding</th><th class="n">Late charges</th><th class="noprint"></th></tr></thead><tbody>${d.byYear.map(y=>`<tr><td><b>${y.y}</b></td><td class="n">${money(y.amt)}</td><td class="n">${money(y.paid)}</td><td class="n">${money(y.out)}</td><td class="n">${y.late?money(y.late):''}</td><td class="noprint"><button class="btn ghost sm" data-ty="${y.y}">Open ${y.y}</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">Nothing recorded yet.</td></tr>'}</tbody></table></div>`:''}
+  <div class="panel" style="overflow-x:auto"><h2>Estimated for ${d.yE} — not recorded yet</h2>
+  <p class="sub" style="margin-top:-4px">Add a line to record it. The amount on your RRA / district notice is the one to pay.</p>
+  <table><thead><tr><th>Tax</th><th>Property / owner</th><th>How it is worked out</th><th>Last day to pay</th><th class="n">Estimate (RWF)</th><th class="n">Late charges</th><th class="noprint"></th></tr></thead><tbody>
+  ${d.est.map(x=>`<tr><td>${esc(x.kind)}</td><td><b>${esc(x.owner||x.p.name)}</b></td><td>${esc(x.why)}</td><td>${dmy(x.due)}</td><td class="n"><b>${money(x.amt)}</b></td><td class="n" title="${esc(pnTitle(x.pn))}">${x.pn.total?money(x.pn.total):''}</td><td class="noprint"><button class="btn g sm" data-estadd="${x.p.id}" data-kind="${esc(x.kind)}" data-amt="${Math.round(x.amt)}" data-yr="${d.yE}">＋ Add to Taxes & fees</button></td></tr>`).join('')||`<tr><td colspan="7" class="empty">Nothing else is estimated to be due for ${d.yE}.</td></tr>`}</tbody></table>
+  ${d.need.length?`<div class="note" style="margin-top:12px"><b>Information missing for ${d.need.length} propert${d.need.length>1?'ies':'y'}</b> — the tax cannot be estimated yet: ${d.need.map(x=>`<a href="#" data-open="${x.p.id}" data-tab="taxes">${esc(x.p.name)}</a>`).join(', ')}. Open it and press Edit to enter the land rate per m² (or the market value of a building).</div>`:''}
+  ${d.exempt.length?`<p class="sub" style="margin:10px 0 0;font-size:12.5px">Exempt (no property tax): ${d.exempt.map(x=>esc(x.p.name)).join(', ')}.</p>`:''}</div>
+  <details class="panel noprint"><summary style="cursor:pointer;font-weight:700;color:var(--navy)">Rwandan rules used on this page</summary><ul style="line-height:1.7;margin:10px 0 0">
+   <li><b>Immovable property tax</b> — declared and paid by <b>31 December</b> of the tax year (RRA, Law 048/2023). Buildings: 0.5% residential, 0.3% commercial, 0.1% industrial on market value. Land without buildings: RWF 0–80 per m², set by the district. Agricultural, livestock or forestry land of 2 ha or less is exempt${db.settings.agriExcess!==false?'; above 2 ha only the part over 2 ha is taxed (change in Settings)':''}.</li>
+   <li><b>Rental income tax</b> — taxable rent = rent received − 50% (assumed expenses); 0% to 180,000, 20% to 1,000,000, 30% above. Declared and paid by <b>31 January</b> of the following year.</li>
+   <li><b>Land lease fee</b> — paid by <b>31 March</b> of the year. <b>Trading licence</b> — 31 January.</li>
+   <li><b>Late charges</b> (local government taxes) — interest <b>${P.int}% per month</b>, every month started counts; plus a surcharge of <b>${P.sur}%</b> of the tax, at most RWF ${money(P.cap)}; a late or false declaration adds a <b>${P.decl}%</b> penalty (tick “Declared late” on the line). Rates can be changed in Settings.</li>
+   <li>A deadline on a weekend or a fixed public holiday moves to the next working day. Movable holidays (Easter, Eid) are not known to the app — check the date on your notice.</li></ul>
+   <p class="sub" style="margin:10px 0 0;font-size:12px">Sources: <a href="https://www.rra.gov.rw/en/domestic-tax-services/local-government-taxes/default-title" target="_blank" rel="noopener">RRA — immovable property tax</a> · <a href="https://www.rra.gov.rw/en/domestic-tax-services/local-government-taxes/rental-income-tax" target="_blank" rel="noopener">RRA — rental income tax</a> · <a href="https://www.rra.gov.rw/en/domestic-tax-services/local-government-taxes/default-title-2" target="_blank" rel="noopener">RRA — penalties for local government taxes</a></p></details>`}
 function vRemind(){const al=alerts();return `<h1>Reminders</h1><p class="sub">Everything overdue or coming up within ${db.settings.remind} days (leases: ${db.settings.remind*3} days). Change this in Settings.</p>
   <div class="panel">${al.length?al.map(a=>`<div class="alert ${a.lvl}" data-open="${a.pid}" data-tab="${a.tab}"><div><b>${esc(a.name)}</b> — ${esc(a.text)}</div></div>`).join(''):'<div class="empty">✅ Nothing to do — no document, tax or rent needs attention.</div>'}</div>`}
 
@@ -321,10 +435,11 @@ function vSettings(){const s=db.settings,bk=s.brackets;
   return `<h1>Settings & backup</h1><p class="sub">Your data is saved on this device (in this browser). Export a backup file regularly and keep it safe.</p>
   <div class="panel"><h2>Backup</h2><div class="row"><button class="btn g" data-backup="1">⬇ Export backup file</button><label class="btn ghost" style="margin:0">⬆ Import backup <input type="file" id="imp" accept=".json,application/json" style="display:none"></label><label class="btn ghost" style="margin:0">＋ Add properties from a file <input type="file" id="mrg" accept=".json,application/json" style="display:none"></label><span class="sub" style="margin:0">${db.lastBackup?'Last backup: '+dmy(db.lastBackup)+(old>30?' — more than 30 days ago':''):'No backup made yet.'}</span></div>
   <p class="sub" style="margin:0"><b>Import backup</b> replaces everything on this device. <b>Add properties from a file</b> keeps what you have and adds the properties that are not there yet (matched by UPI).</p></div>
-  <div class="panel"><h2>General</h2><div class="grid"><div><label>Your name / company (printed on reports)</label><input id="sname" value="${esc(s.name)}"></div><div><label>Remind me this many days before a deadline</label><input id="sdays" type="number" value="${s.remind}"></div></div></div>
+  <div class="panel"><h2>General</h2><div class="grid"><div><label>Your name / company (printed on reports)</label><input id="sname" value="${esc(s.name)}"></div><div><label>Your name (shown in the menu)</label><input id="suser" value="${esc(s.user||'')}"></div><div><label>Remind me this many days before a deadline</label><input id="sdays" type="number" value="${s.remind}"></div></div></div>
   <div class="panel"><h2>Tax rules used for estimates</h2><div class="grid"><div><label>Taxable share of rent received (%)</label><input id="sshare" type="number" value="${s.share}"></div><div></div>
    ${bk.map((b,i)=>`<div><label>Bracket ${i+1}: up to (RWF) — empty = no limit</label><input data-bl="${i}" type="number" value="${b[0]==null?'':b[0]}"></div><div><label>Rate (%)</label><input data-br="${i}" type="number" value="${b[1]}"></div>`).join('')}</div>
-  </div><div class="grid" style="margin-top:12px"><div><label>Transfer tax — seller NOT registered (%)</label><input id="ssu" type="number" value="${s.sale.unreg}"></div><div><label>Transfer tax — seller registered (%)</label><input id="ssr" type="number" value="${s.sale.reg}"></div><div><label>Transfer tax applies when price is above (RWF)</label><input id="ssm" type="number" value="${s.sale.min}"></div></div>
+  </div><div class="grid" style="margin-top:12px"><div><label>Transfer tax — seller NOT registered (%)</label><input id="ssu" type="number" value="${s.sale.unreg}"></div><div><label>Transfer tax — seller registered (%)</label><input id="ssr" type="number" value="${s.sale.reg}"></div><div><label>Transfer tax applies when price is above (RWF)</label><input id="ssm" type="number" value="${s.sale.min}"></div></div><div class="grid" style="margin-top:12px"><div class="hd" style="grid-column:1/-1;font-weight:800;color:var(--navy)">Late charges on local government taxes</div><div><label>Interest per month (%) — every month started counts</label><input id="spi" type="number" value="${s.pen.int}"></div><div><label>Surcharge on the unpaid tax (%)</label><input id="sps" type="number" value="${s.pen.sur}"></div><div><label>Surcharge limit (RWF)</label><input id="spc" type="number" value="${s.pen.cap}"></div><div><label>Late / false declaration penalty (%)</label><input id="spd" type="number" value="${s.pen.decl}"></div>
+  <div class="full" style="grid-column:1/-1"><label>Agricultural / forestry land above 2 hectares</label><select id="sagr"><option value="1" ${s.agriExcess!==false?'selected':''}>Tax only the part above 2 hectares</option><option value="0" ${s.agriExcess===false?'selected':''}>Tax the whole area</option></select></div></div>
   <div class="bar"><button class="btn g" data-savesettings="1">Save settings</button></div></div>
   <div class="panel"><h2>Danger zone</h2><button class="btn r" data-wipe="1">Delete all data on this device</button></div>`}
 
@@ -333,12 +448,21 @@ function sheetHtml(p){const co=esc(db.settings.name||'');
   ${p.photo?`<img src="${p.photo}" style="max-height:170px;border-radius:8px;margin-bottom:10px">`:''}
   ${detailsHtml(p)}<h2 style="margin-top:18px">Documents</h2>${tblDocs(p,1)}<h2 style="margin-top:18px">Taxes & fees</h2>${tblTaxes(p,1)}${(p.leases||[]).length?`<h2 style="margin-top:18px">Tenants</h2>${tblLeases(p,1)}`:''}`}
 
+const IC={"dash": "M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z", "props": "M17 11V3H7v4H3v14h8v-4h2v4h8V11h-4zM7 19H5v-2h2v2zm0-4H5v-2h2v2zm0-4H5V9h2v2zm4 4H9v-2h2v2zm0-4H9V9h2v2zm0-4H9V5h2v2zm4 8h-2v-2h2v2zm0-4h-2V9h2v2zm0-4h-2V5h2v2zm4 12h-2v-2h2v2zm0-4h-2v-2h2v2z", "taxdue": "M19 14V6c0-1.1-.9-2-2-2H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zm-9 1c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm13-6v11c0 1.1-.9 2-2 2H4v-2h17V9h2z", "remind": "M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z", "reports": "M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z", "settings": "M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"};
+const ico=k=>`<svg viewBox="0 0 24 24"><path d="${IC[k]}"/></svg>`;
+const IC_CAL='M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zM5 8V6h14v2H5z',IC_PWR='M13 3h-2v10h2V3zm4.83 2.17l-1.42 1.42C17.99 7.86 19 9.81 19 12c0 3.87-3.13 7-7 7s-7-3.13-7-7c0-2.19 1.01-4.14 2.58-5.42L6.17 5.17C4.23 6.82 3 9.26 3 12c0 4.97 4.03 9 9 9s9-4.03 9-9c0-2.74-1.23-5.18-3.17-6.83z',IC_ADD='M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z',IC_DL='M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z';
+const PHEAD={dash:['Dashboard','Overview of your properties, taxes and rent'],props:['Properties','Manage all properties in your system'],taxdue:['Tax to pay','What you owe, year by year, under Rwandan tax rules'],remind:['Reminders','Documents, taxes and rent that need attention'],reports:['Reports','Registers and schedules you can print or export'],settings:['Settings & backup','Rules, rates and your backup file']};
 /* ============ render & events ============ */
 function render(){
   $('#coName').textContent=db.settings.name||'';
-  $('#nav').innerHTML=[['dash','Dashboard'],['props','Properties'],['remind','Reminders ('+alerts().length+')'],['reports','Reports'],['settings','Settings']].map(([k,l])=>`<button data-nav="${k}" class="${(view.page===k||(view.page==='prop'&&k==='props'))?'on':''}">${l}</button>`).join('');
-  const f={dash:vDash,props:vProps,prop:vProp,remind:vRemind,reports:vReports,settings:vSettings}[view.page]||vDash;
+  const td=taxDueData('all'),al=alerts().length;
+  $('#nav').innerHTML=[['dash','Dashboard',''],['props','Properties',''],['taxdue','Tax to pay',td.nBad?`<span class="bd">${td.nBad} late</span>`:(td.rec.length?`<span class="bd w">${td.rec.length}</span>`:'')],['remind','Reminders',al?`<span class="bd w">${al}</span>`:''],['reports','Reports',''],['settings','Settings','']].map(([k,l,bd])=>`<button data-nav="${k}" class="${(view.page===k||(view.page==='prop'&&k==='props'))?'on':''}">${ico(k)}${l}${bd}</button>`).join('');
+  $('#uName').textContent=db.settings.user||'Administrator';
+  {const pp=view.page==='prop'?P(view.id):null,ph=pp?[pp.name,[pp.type,pp.upi&&'UPI '+pp.upi].filter(Boolean).join(' · ')]:(PHEAD[view.page]||PHEAD.dash),dt=new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'});
+   $('#pagehead').innerHTML=`<div class="deco"><svg viewBox="0 0 1200 130" preserveAspectRatio="none"><path d="M0 0H200Q150 50 0 82Z" fill="#f6a23c"/><path d="M0 0H120Q80 30 0 50Z" fill="#fbc26b"/><path d="M640 130Q980 110 1200 22V130Z" fill="#1f5fbf"/><path d="M760 130Q1050 118 1200 52V130Z" fill="#46b34a"/><path d="M1080 0H1200V40Q1150 10 1080 0Z" fill="#7fd36a"/></svg></div><div class="ico">${ico(view.page==='prop'?'props':view.page)}</div><div class="ttl"><h1 class="t">${esc(ph[0])}</h1><div class="st">${esc(ph[1])}</div></div><div class="when"><svg viewBox="0 0 24 24"><path d="${IC_CAL}"/></svg><span>${dt}</span><span class="sep"></span><button data-power="1" title="Close SoftProperty"><svg viewBox="0 0 24 24"><path d="${IC_PWR}"/></svg></button></div>`}
+  const f={dash:vDash,props:vProps,prop:vProp,remind:vRemind,taxdue:vTaxDue,reports:vReports,settings:vSettings}[view.page]||vDash;
   let h=f();
+  if(view.page!=='prop')h=h.replace('<h1','<h1 class="printonly"');
   if(db.props.length&&view.page!=='settings'&&(!db.lastBackup||dayDiff(db.lastBackup,today())>30))h=`<div class="note noprint">💾 ${db.lastBackup?'Your last backup is more than 30 days old.':'You have not made a backup yet.'} <a href="#" data-nav="settings">Export a backup file</a> so your data is safe if the browser is cleared.</div>`+h;
   $('#app').innerHTML=h+`<datalist id="ownersList">${[...new Set(db.props.map(p=>p.owner).filter(Boolean))].map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`;
   const q=$('#q');if(q){q.oninput=()=>{view.q=q.value;const pos=q.selectionStart;render();const n=$('#q');n.focus();n.setSelectionRange(pos,pos)}}
@@ -353,15 +477,15 @@ function csvOf(table){return [...table.querySelectorAll('tr')].map(tr=>[...tr.ch
 function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+text],{type:type||'text/csv;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 function pickPhoto(id){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{const f=i.files[0];if(!f)return;const im=new Image(),r=new FileReader();r.onload=()=>{im.onload=()=>{const s=Math.min(1,720/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);P(id).photo=c.toDataURL('image/jpeg',.72);save();render()};im.src=r.result};r.readAsDataURL(f)};i.click()}
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-nav],[data-open],[data-tab],[data-add],[data-edit],[data-del],[data-delprop],[data-paytax],[data-lease],[data-pay],[data-delpay],[data-rep],[data-csv],[data-print],[data-sheet],[data-photo],[data-backup],[data-savesettings],[data-wipe],[data-ptadd]');
+  const t=e.target.closest('[data-nav],[data-open],[data-tab],[data-add],[data-edit],[data-del],[data-delprop],[data-paytax],[data-lease],[data-pay],[data-delpay],[data-rep],[data-csv],[data-print],[data-sheet],[data-photo],[data-backup],[data-savesettings],[data-wipe],[data-ptadd],[data-ty],[data-estadd],[data-power]');
   if(!t)return;const d=t.dataset;if(t.tagName==='A')e.preventDefault();
-  if(d.nav){view.page=d.nav;view.lease=null;render();window.scrollTo(0,0);return}
+  if(d.nav){view.page=d.nav;view.lease=null;if(d.rep)view.rep=d.rep;render();window.scrollTo(0,0);return}
   if(d.open){view.page='prop';view.id=d.open;if(d.tab)view.tab=d.tab;else view.tab='details';view.lease=null;render();window.scrollTo(0,0);return}
   if(d.tab&&!d.add&&!d.edit){view.tab=d.tab;view.lease=null;render();return}
   if(d.add==='prop'){editProp();return}
   const pid=d.p||view.id;
   if(d.add==='doc'){crud(pid,'docs',docFields(),{type:DOCTYPES[0]},'document')();return}
-  if(d.add==='tax'){const y=new Date().getFullYear();crud(pid,'taxes',taxFields(),{kind:TAXKINDS[0],year:y,due:y+'-03-31',paid:0},'tax / fee')();return}
+  if(d.add==='tax'){const y=new Date().getFullYear();crud(pid,'taxes',taxFields(),{kind:TAXKINDS[0],year:view.tyear&&view.tyear!=='all'?view.tyear:y,due:dueFor(TAXKINDS[0],view.tyear&&view.tyear!=='all'?view.tyear:y),paid:0},'tax / fee')();return}
   if(d.add==='unit'){crud(pid,'units',unitFields(),{},'unit')();return}
   if(d.add==='lease'){editLease(pid);return}
   if(d.edit==='prop'){editProp(pid);return}
@@ -382,8 +506,11 @@ document.addEventListener('click',e=>{
   if(d.photo){pickPhoto(d.photo);return}
   if(d.backup){db.lastBackup=today();save();dl('SoftProperty-backup-'+today()+'.json',JSON.stringify(db),'application/json');render();return}
   if(d.savesettings){const s=db.settings;s.name=$('#sname').value.trim();s.remind=Math.max(1,num($('#sdays').value));s.share=num($('#sshare').value);
-    s.sale={unreg:num($('#ssu').value),reg:num($('#ssr').value),min:num($('#ssm').value)};s.brackets=s.brackets.map((b,i)=>{const l=$(`[data-bl="${i}"]`).value;return [l===''?null:num(l),num($(`[data-br="${i}"]`).value)]});save();render();toast('Settings saved.');return}
-  if(d.ptadd){const p=P(d.ptadd),c=ptCalc(p),y=new Date().getFullYear();crud(p.id,'taxes',taxFields(),{kind:'Property tax',year:y,due:y+'-03-31',paid:0,amount:Math.round(c.tax)},'tax / fee')();return}
+    s.pen={int:num($('#spi').value),sur:num($('#sps').value),cap:num($('#spc').value),decl:num($('#spd').value)};s.agriExcess=$('#sagr').value==='1';s.user=($('#suser').value||'').trim();s.sale={unreg:num($('#ssu').value),reg:num($('#ssr').value),min:num($('#ssm').value)};s.brackets=s.brackets.map((b,i)=>{const l=$(`[data-bl="${i}"]`).value;return [l===''?null:num(l),num($(`[data-br="${i}"]`).value)]});save();render();toast('Settings saved.');return}
+  if(d.power){if(confirm('Close SoftProperty? Your data stays saved on this device.')){window.close();toast('You can close this tab or window now.')}return}
+  if(d.ty!==undefined){view.tyear=d.ty==='all'?'all':+d.ty;render();return}
+  if(d.estadd){const kd=d.kind,yy=+d.yr;crud(d.estadd,'taxes',taxFields(),{kind:kd,year:yy,due:dueFor(kd,yy),paid:0,amount:+d.amt},'tax / fee')();return}
+  if(d.ptadd){const p=P(d.ptadd),c=ptCalc(p),y=new Date().getFullYear();{const yy=+d.yr||y;crud(p.id,'taxes',taxFields(),{kind:'Property tax',year:yy,due:dueFor('Property tax',yy),paid:0,amount:Math.round(c.tax)},'tax / fee')()};return}
   if(d.wipe){if(!confirm('Delete ALL properties and data on this device? Export a backup first if unsure.'))return;if(!confirm('Really delete everything?'))return;db=blank();save();view.page='dash';render();return}
 });
 document.addEventListener('input',e=>{if(e.target.id==='salePrice'||e.target.id==='saleReg'){const pr=num($('#salePrice').value),r=saleTax(pr,$('#saleReg').value==='1');$('#saleOut').textContent=pr>0?(r.tax>0?money(r.tax)+' RWF':'RWF 0 — '+r.why):''}});
@@ -393,11 +520,11 @@ load();render();
 /* ---- install as an app (Chrome / Edge / Android) + offline ---- */
 (function(){
  if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
- let ev=null;const btn=document.createElement('button');btn.id='spInstall';btn.className='btn';btn.textContent='⬇ Install app';btn.style.cssText='display:none;margin-left:12px;background:#1f7a3d';
+ let ev=null;const btn=document.createElement('button');btn.id='spInstall';btn.className='btn';btn.textContent='⬇ Install app';btn.style.cssText='display:none;background:#1f7a3d';
  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;btn.style.display='inline-block'});
  window.addEventListener('appinstalled',()=>{btn.style.display='none';ev=null;toast('SoftProperty is installed.')});
  btn.onclick=async()=>{if(!ev)return;ev.prompt();await ev.userChoice;ev=null;btn.style.display='none'};
- document.querySelector('header').insertBefore(btn,document.getElementById('coName'));
+ document.getElementById('sideFoot').insertBefore(btn,document.getElementById('coName'));
 })();
 
 /* ---- update notice: shows a gold bar when a newer index.html has been deployed ---- */
