@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="sp-build" content="2026-12-23.2">
+<meta name="sp-build" content="2026-12-23.3">
 <title>SoftProperty — land and building register</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#16407a">
@@ -453,6 +453,7 @@ function vReports(){const R=[['register','Property register'],['cars','Vehicle r
 function vSettings(){const s=db.settings,bk=s.brackets;
   const old=db.lastBackup?dayDiff(db.lastBackup,today()):null;
   return `<h1>Settings & backup</h1><p class="sub">Your data is saved on this device (in this browser). Export a backup file regularly and keep it safe.</p>
+  <div class="panel noprint"><h2>Account</h2><p class="sub" style="margin:0 0 10px">Signed in as <b>${AUTH_EMAIL}</b>. The password is checked on this device only.</p><div class="row"><button class="btn" data-chpw="1">🔑 Change password</button><button class="btn ghost" data-power="1">Sign out</button></div></div>
   <div class="panel"><h2>Backup</h2><div class="row"><button class="btn g" data-backup="1">⬇ Export backup file</button><label class="btn ghost" style="margin:0">⬆ Import backup <input type="file" id="imp" accept=".json,application/json" style="display:none"></label><label class="btn ghost" style="margin:0">＋ Add properties from a file <input type="file" id="mrg" accept=".json,application/json" style="display:none"></label><span class="sub" style="margin:0">${db.lastBackup?'Last backup: '+dmy(db.lastBackup)+(old>30?' — more than 30 days ago':''):'No backup made yet.'}</span></div>
   <p class="sub" style="margin:0"><b>Import backup</b> replaces everything on this device. <b>Add properties from a file</b> keeps what you have and adds the properties that are not there yet (matched by UPI).</p></div>
   <div class="panel"><h2>General</h2><div class="grid"><div><label>Your name / company (printed on reports)</label><input id="sname" value="${esc(s.name)}"></div><div><label>Your name (shown in the menu)</label><input id="suser" value="${esc(s.user||'')}"></div><div><label>Remind me this many days before a deadline</label><input id="sdays" type="number" value="${s.remind}"></div></div></div>
@@ -548,6 +549,56 @@ function vCar(){const c=P(view.id);if(!c||!c.isCar){view.page='cars';return vCar
   <div class="note noprint">Suggested last days: road levy <b>31 December</b> (once a year) · prepayments <b>30 June, 30 September, 31 December</b> · annual income tax <b>31 March</b> of the next year. Pick the kind and the year and the date fills in.</div>
   <div class="panel" style="overflow-x:auto;padding:0">${tblTaxes(c)}</div>`}
 
+
+/* ============ sign-in (this device) ============ */
+const AUTH_KEY='softproperty_auth',AUTH_EMAIL='olivernifasha23@gmail.com',SESS_KEY='softproperty_sess';
+function getAuth(){try{return JSON.parse(localStorage.getItem(AUTH_KEY)||'null')}catch(e){return null}}
+async function hashPw(pw,salt){const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);return b64(await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},m,256))}
+function signedIn(){const a=getAuth();if(!a)return false;try{const s=JSON.parse(localStorage.getItem(SESS_KEY)||sessionStorage.getItem(SESS_KEY)||'null');return !!(s&&s.id===a.id&&s.until>Date.now())}catch(e){return false}}
+function startSession(a,keep){const o=JSON.stringify({id:a.id,until:Date.now()+(keep?30*864e5:12*36e5)});try{localStorage.removeItem(SESS_KEY);sessionStorage.removeItem(SESS_KEY);(keep?localStorage:sessionStorage).setItem(SESS_KEY,o)}catch(e){}}
+function signOut(){try{localStorage.removeItem(SESS_KEY);sessionStorage.removeItem(SESS_KEY)}catch(e){}VK.key=null;location.reload()}
+let _fails=0,_lockUntil=0;
+function showGate(done){
+  const a=getAuth(),setup=!a,g=document.createElement('div');g.id='gate';
+  g.style.cssText='position:fixed;inset:0;z-index:9999;background:linear-gradient(135deg,#0d2b5c,#16407a 55%,#1f7a3d);display:flex;align-items:center;justify-content:center;padding:16px;font-family:inherit';
+  const inp='width:100%;padding:11px 12px;border:1.5px solid #cfd7e6;border-radius:9px;font-size:15px;box-sizing:border-box;margin-top:4px';
+  g.innerHTML=`<div style="background:#fff;border-radius:16px;max-width:400px;width:100%;padding:28px 26px;box-shadow:0 20px 60px rgba(0,0,0,.35)">
+   <div style="text-align:center;margin-bottom:14px"><div style="font-size:28px;font-weight:800;color:#16407a">Soft<span style="color:#2e9b4a">Property</span></div><div style="font-size:12px;color:#6b7686;font-style:italic">Manage • Grow • Succeed</div></div>
+   <h2 style="margin:6px 0 4px;font-size:18px;color:#16407a">${setup?'Create your password':'Sign in'}</h2>
+   <p style="margin:0 0 12px;font-size:13px;color:#6b7686">${setup?'First time on this device. Choose the password you will use to open SoftProperty with this email.':'Enter your password to open your properties and vehicles.'}</p>
+   <label style="font-size:12.5px;font-weight:700;color:#3b4658">Email</label><input id="gEmail" value="${AUTH_EMAIL}" readonly style="${inp};background:#f1f4f9;color:#3b4658">
+   <label style="font-size:12.5px;font-weight:700;color:#3b4658;display:block;margin-top:10px">Password${setup?' (at least 8 characters)':''}</label><input id="gPw" type="password" autocomplete="${setup?'new-password':'current-password'}" style="${inp}">
+   ${setup?`<label style="font-size:12.5px;font-weight:700;color:#3b4658;display:block;margin-top:10px">Type it again</label><input id="gPw2" type="password" autocomplete="new-password" style="${inp}">`:''}
+   <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:13px;color:#3b4658"><input type="checkbox" id="gShow"> Show password</label>
+   <label style="display:flex;gap:8px;align-items:center;margin-top:6px;font-size:13px;color:#3b4658"><input type="checkbox" id="gKeep" checked> Keep me signed in on this device (30 days)</label>
+   <div id="gMsg" style="min-height:18px;margin-top:10px;font-size:13px;color:#b3261e;font-weight:600"></div>
+   <button id="gGo" style="width:100%;margin-top:6px;padding:12px;border:0;border-radius:10px;background:#2e9b4a;color:#fff;font-size:15px;font-weight:700;cursor:pointer">${setup?'Create password & open':'Sign in'}</button>
+   ${setup?'':'<p style="text-align:center;margin:14px 0 0;font-size:12.5px"><a href="#" id="gForgot" style="color:#6b7686">Forgot the password?</a></p>'}</div>`;
+  document.body.appendChild(g);
+  const pw=g.querySelector('#gPw'),pw2=g.querySelector('#gPw2'),msg=g.querySelector('#gMsg'),go=g.querySelector('#gGo');
+  g.querySelector('#gShow').onchange=e=>{pw.type=e.target.checked?'text':'password';if(pw2)pw2.type=pw.type};
+  pw.focus();
+  const finish=a2=>{startSession(a2,g.querySelector('#gKeep').checked);g.remove();done()};
+  const run=async()=>{msg.textContent='';
+    if(!(window.crypto&&crypto.subtle)){msg.textContent='This page cannot check passwords here. Open the app from its https address.';return}
+    if(setup){if(pw.value.length<8){msg.textContent='Use at least 8 characters.';return}if(pw.value!==pw2.value){msg.textContent='The two passwords are not the same.';return}
+      go.disabled=true;go.textContent='Please wait…';const salt=crypto.getRandomValues(new Uint8Array(16)),h=await hashPw(pw.value,salt),a2={id:uid()+uid(),email:AUTH_EMAIL,salt:b64(salt),hash:h};
+      try{localStorage.setItem(AUTH_KEY,JSON.stringify(a2))}catch(e){msg.textContent='This browser cannot save the password.';go.disabled=false;return}
+      finish(a2);return}
+    if(Date.now()<_lockUntil){msg.textContent='Too many tries — wait '+Math.ceil((_lockUntil-Date.now())/1000)+' seconds.';return}
+    go.disabled=true;go.textContent='Checking…';const h=await hashPw(pw.value,unb(a.salt));go.disabled=false;go.textContent='Sign in';
+    if(h===a.hash){_fails=0;finish(a)}else{_fails++;if(_fails>=3){_lockUntil=Date.now()+10000*_fails}msg.textContent='Wrong password.';pw.select()}};
+  go.onclick=()=>run().catch(e=>{go.disabled=false;msg.textContent='Error: '+e.message});
+  g.addEventListener('keydown',e=>{if(e.key==='Enter')go.click()});
+  const fg=g.querySelector('#gForgot');if(fg)fg.onclick=e=>{e.preventDefault();
+    if(!confirm('There is no way to recover a forgotten password, because it is never sent anywhere.\n\nYou can erase SoftProperty on this device and start again (restore your data from a backup file afterwards).\n\nErase everything on this device?'))return;
+    if(!confirm('Really erase all properties, vehicles and the password on this device?'))return;
+    try{localStorage.removeItem(KEY);localStorage.removeItem(AUTH_KEY);localStorage.removeItem(SESS_KEY);sessionStorage.removeItem(SESS_KEY)}catch(x){}location.reload()}}
+function changePassword(){form('Change password',[{k:'o',l:'Current password',t:'password',req:1},{k:'a',l:'New password (at least 8 characters)',t:'password',req:1},{k:'b',l:'Type the new password again',t:'password',req:1}],{},o=>{
+  if(o.a.length<8){alert('Use at least 8 characters.');return false}if(o.a!==o.b){alert('The two new passwords are not the same.');return false}
+  (async()=>{const a=getAuth();if(await hashPw(o.o,unb(a.salt))!==a.hash){alert('The current password is wrong.');return}
+    const salt=crypto.getRandomValues(new Uint8Array(16));a.salt=b64(salt);a.hash=await hashPw(o.a,salt);localStorage.setItem(AUTH_KEY,JSON.stringify(a));closeTop();toast('Password changed.')})().catch(e=>alert(e.message));return false})}
+
 /* ============ render & events ============ */
 function render(){
   $('#coName').textContent=db.settings.name||'';
@@ -555,7 +606,7 @@ function render(){
   $('#nav').innerHTML=[['dash','Dashboard',''],['props','Properties',''],['cars','Vehicles',''],['taxdue','Tax to pay',td.nBad?`<span class="bd">${td.nBad} late</span>`:(td.rec.length?`<span class="bd w">${td.rec.length}</span>`:'')],['remind','Reminders',al?`<span class="bd w">${al}</span>`:''],['reports','Reports',''],['settings','Settings','']].map(([k,l,bd])=>`<button data-nav="${k}" class="${(view.page===k||(view.page==='prop'&&k==='props')||(view.page==='car'&&k==='cars'))?'on':''}">${ico(k)}${l}${bd}</button>`).join('');
   $('#uName').textContent=db.settings.user||'Administrator';
   {const pp=(view.page==='prop'||view.page==='car')?P(view.id):null,ph=pp?(pp.isCar?[pp.plate+' — '+(pp.holder||''),[catName(pp),pp.make].filter(Boolean).join(' · ')]:[pp.name,[pp.type,pp.upi&&'UPI '+pp.upi].filter(Boolean).join(' · ')]):(PHEAD[view.page]||PHEAD.dash),dt=new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'});
-   $('#pagehead').innerHTML=`<div class="deco"><svg viewBox="0 0 1200 130" preserveAspectRatio="none"><path d="M0 0H200Q150 50 0 82Z" fill="#f6a23c"/><path d="M0 0H120Q80 30 0 50Z" fill="#fbc26b"/><path d="M640 130Q980 110 1200 22V130Z" fill="#1f5fbf"/><path d="M760 130Q1050 118 1200 52V130Z" fill="#46b34a"/><path d="M1080 0H1200V40Q1150 10 1080 0Z" fill="#7fd36a"/></svg></div><div class="ico">${ico(view.page==='prop'?'props':(view.page==='car'?'cars':view.page))}</div><div class="ttl"><h1 class="t">${esc(ph[0])}</h1><div class="st">${esc(ph[1])}</div></div><div class="when"><svg viewBox="0 0 24 24"><path d="${IC_CAL}"/></svg><span>${dt}</span><span class="sep"></span><button data-power="1" title="Close SoftProperty"><svg viewBox="0 0 24 24"><path d="${IC_PWR}"/></svg></button></div>`}
+   $('#pagehead').innerHTML=`<div class="deco"><svg viewBox="0 0 1200 130" preserveAspectRatio="none"><path d="M0 0H200Q150 50 0 82Z" fill="#f6a23c"/><path d="M0 0H120Q80 30 0 50Z" fill="#fbc26b"/><path d="M640 130Q980 110 1200 22V130Z" fill="#1f5fbf"/><path d="M760 130Q1050 118 1200 52V130Z" fill="#46b34a"/><path d="M1080 0H1200V40Q1150 10 1080 0Z" fill="#7fd36a"/></svg></div><div class="ico">${ico(view.page==='prop'?'props':(view.page==='car'?'cars':view.page))}</div><div class="ttl"><h1 class="t">${esc(ph[0])}</h1><div class="st">${esc(ph[1])}</div></div><div class="when"><svg viewBox="0 0 24 24"><path d="${IC_CAL}"/></svg><span>${dt}</span><span class="sep"></span><button data-power="1" title="Sign out"><svg viewBox="0 0 24 24"><path d="${IC_PWR}"/></svg></button></div>`}
   const f={dash:vDash,props:vProps,prop:vProp,cars:vCars,car:vCar,remind:vRemind,taxdue:vTaxDue,reports:vReports,settings:vSettings}[view.page]||vDash;
   let h=f();
   if(view.page!=='prop'&&view.page!=='car')h=h.replace('<h1','<h1 class="printonly"');
@@ -573,7 +624,7 @@ function csvOf(table){return [...table.querySelectorAll('tr')].map(tr=>[...tr.ch
 function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+text],{type:type||'text/csv;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 function pickPhoto(id){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{const f=i.files[0];if(!f)return;const im=new Image(),r=new FileReader();r.onload=()=>{im.onload=()=>{const s=Math.min(1,720/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);P(id).photo=c.toDataURL('image/jpeg',.72);save();render()};im.src=r.result};r.readAsDataURL(f)};i.click()}
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-nav],[data-open],[data-tab],[data-add],[data-edit],[data-del],[data-delprop],[data-paytax],[data-lease],[data-pay],[data-delpay],[data-rep],[data-csv],[data-print],[data-sheet],[data-photo],[data-backup],[data-savesettings],[data-wipe],[data-ptadd],[data-ty],[data-estadd],[data-power],[data-delcar],[data-copy],[data-pw]');
+  const t=e.target.closest('[data-nav],[data-open],[data-tab],[data-add],[data-edit],[data-del],[data-delprop],[data-paytax],[data-lease],[data-pay],[data-delpay],[data-rep],[data-csv],[data-print],[data-sheet],[data-photo],[data-backup],[data-savesettings],[data-wipe],[data-ptadd],[data-ty],[data-estadd],[data-power],[data-delcar],[data-copy],[data-pw],[data-chpw]');
   if(!t)return;const d=t.dataset;if(t.tagName==='A')e.preventDefault();
   if(d.nav){view.page=d.nav;view.lease=null;if(d.rep)view.rep=d.rep;render();window.scrollTo(0,0);return}
   if(d.open&&(db.cars||[]).some(c=>c.id===d.open)){view.page='car';view.id=d.open;view.lease=null;render();window.scrollTo(0,0);return}
@@ -609,14 +660,15 @@ document.addEventListener('click',e=>{
   if(d.backup){db.lastBackup=today();save();dl('SoftProperty-backup-'+today()+'.json',JSON.stringify(db),'application/json');render();return}
   if(d.savesettings){const s=db.settings;s.name=$('#sname').value.trim();s.remind=Math.max(1,num($('#sdays').value));s.share=num($('#sshare').value);
     s.pen={int:num($('#spi').value),sur:num($('#sps').value),cap:num($('#spc').value),decl:num($('#spd').value)};s.agriExcess=$('#sagr').value==='1';s.user=($('#suser').value||'').trim();s.sale={unreg:num($('#ssu').value),reg:num($('#ssr').value),min:num($('#ssm').value)};s.brackets=s.brackets.map((b,i)=>{const l=$(`[data-bl="${i}"]`).value;return [l===''?null:num(l),num($(`[data-br="${i}"]`).value)]});save();render();toast('Settings saved.');return}
-  if(d.power){if(confirm('Close SoftProperty? Your data stays saved on this device.')){window.close();toast('You can close this tab or window now.')}return}
+  if(d.power){if(confirm('Sign out of SoftProperty? Your data stays saved on this device.'))signOut();return}
+  if(d.chpw){changePassword();return}
   if(d.ty!==undefined){view.tyear=d.ty==='all'?'all':+d.ty;render();return}
   if(d.estadd){const kd=d.kind,yy=+d.yr;const ci=P(d.estadd),pr=d.period||'';crud(d.estadd,'taxes',taxFields(ci),{kind:kd,year:yy,period:pr,due:kd==='Motor vehicle inspection'&&ci.isCar&&nextInsp(ci)?nextInsp(ci):dueFor(kd,yy,pr),paid:0,amount:+d.amt},'tax / fee')();return}
   if(d.ptadd){const p=P(d.ptadd),c=ptCalc(p),y=new Date().getFullYear();{const yy=+d.yr||y;crud(p.id,'taxes',taxFields(),{kind:'Property tax',year:yy,due:dueFor('Property tax',yy),paid:0,amount:Math.round(c.tax)},'tax / fee')()};return}
   if(d.wipe){if(!confirm('Delete ALL properties and data on this device? Export a backup first if unsure.'))return;if(!confirm('Really delete everything?'))return;db=blank();save();view.page='dash';render();return}
 });
 document.addEventListener('input',e=>{if(e.target.id==='salePrice'||e.target.id==='saleReg'){const pr=num($('#salePrice').value),r=saleTax(pr,$('#saleReg').value==='1');$('#saleOut').textContent=pr>0?(r.tax>0?money(r.tax)+' RWF':'RWF 0 — '+r.why):''}});
-load();carInit();render();
+load();carInit();if(signedIn())render();else showGate(()=>render());
 
 
 /* ---- install as an app (Chrome / Edge / Android) + offline ---- */
