@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="sp-build" content="2026-12-22.3">
+<title>SoftProperty — land and building register</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#16407a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%8F%98%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+:root{--navy:#16407a;--navy2:#0f2d57;--green:#1f7a3d;--gold:#b8860b;--red:#c0392b;--bg:#f3f6fb;--line:#dbe3ef;--soft:#6b7788;--ink:#1d2433}
+body{margin:0;font-family:Inter,Segoe UI,Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+header{background:linear-gradient(90deg,var(--navy2),var(--navy));color:#fff;padding:10px 20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;position:sticky;top:0;z-index:20}
+.logo{font-weight:800;font-size:20px;letter-spacing:.3px;display:flex;align-items:center;gap:8px}.logo span{color:#8fd19e}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:transparent;color:#cfe0ff;border:0;padding:8px 14px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600}
+nav button.on,nav button:hover{background:rgba(255,255,255,.16);color:#fff}
+main{max-width:1280px;margin:0 auto;padding:18px}
+h1{font-size:22px;margin:0 0 4px;color:var(--navy)}h2{font-size:17px;margin:0 0 10px;color:var(--navy)}h3{margin:0 0 8px}
+.sub{color:var(--soft);margin:0 0 16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:18px}
+.card{background:#fff;border-radius:14px;padding:14px 16px;border:1px solid var(--line);border-top:4px solid var(--navy)}
+.card .k{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--soft);font-weight:700}
+.card .v{font-size:23px;font-weight:800;margin-top:4px}.card .s{font-size:12px;color:var(--soft);margin-top:2px}
+.card.g{border-top-color:var(--green)}.card.o{border-top-color:#e08a00}.card.r{border-top-color:var(--red)}.card.p{border-top-color:#6a3fa0}.card.t{border-top-color:#0e7c86}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.btn{background:var(--navy);color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:13.5px}
+.btn:hover{filter:brightness(1.12)}.btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}.btn.g{background:var(--green)}.btn.r{background:var(--red)}.btn.sm{padding:4px 9px;font-size:12px}
+input,select,textarea{font:inherit;padding:7px 9px;border:1px solid #c5cfdf;border-radius:8px;background:#fff;width:100%}
+textarea{resize:vertical}
+.row input,.row select{width:auto}
+table{width:100%;border-collapse:collapse}
+th{background:var(--navy);color:#fff;text-align:left;padding:8px 10px;font-size:12.5px;white-space:nowrap}
+td{padding:7px 10px;border-bottom:1px solid #e6ecf5;vertical-align:top}
+tr.click{cursor:pointer}tr.click:hover td{background:#eef4ff}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tfoot td{font-weight:700;background:#fde9a8}
+.chip{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.chip.ok{background:#dff3e5;color:#16672f}.chip.warn{background:#fff0c9;color:#8a5a00}.chip.bad{background:#fbe0dc;color:#9b2a1f}.chip.info{background:#dce9fb;color:#16407a}.chip.gray{background:#eceff4;color:#55606f}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-bottom:14px;flex-wrap:wrap}
+.tabs button{background:none;border:0;padding:9px 16px;cursor:pointer;font-weight:700;color:var(--soft);border-bottom:3px solid transparent;margin-bottom:-2px;font-size:14px}
+.tabs button.on{color:var(--navy);border-bottom-color:var(--navy)}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px 22px}
+.kv div b{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--soft)}
+.kv div span{font-size:14.5px}
+.phead{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.photo{width:120px;height:90px;border-radius:12px;background:#dfe8f6 center/cover;display:flex;align-items:center;justify-content:center;font-size:34px;color:#8aa3c7;flex:none}
+.modal{position:fixed;inset:0;background:rgba(15,25,45,.55);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:30px 12px;overflow:auto}
+.box{background:#fff;border-radius:16px;padding:20px;width:100%;max-width:760px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px 14px}.grid .full{grid-column:1/-1}.grid label{font-size:12px;font-weight:700;color:var(--soft);display:block;margin-bottom:3px}
+.grid .hd{grid-column:1/-1;font-weight:800;color:var(--navy);border-bottom:2px solid var(--line);padding-bottom:3px;margin-top:6px}
+.bar{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.bars .b{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:13px}.bars .b i{display:block;height:16px;border-radius:4px;background:var(--navy)}
+.alert{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;margin-bottom:6px;cursor:pointer;border-left:4px solid}
+.alert.bad{background:#fdf0ee;border-color:var(--red)}.alert.warn{background:#fff8e6;border-color:#e0a000}
+.note{background:#fff8e6;border:1px solid #f0d88a;border-radius:10px;padding:9px 12px;margin-bottom:12px;font-size:13px}
+.empty{color:var(--soft);text-align:center;padding:26px}
+#printArea{display:none}
+@media (max-width:700px){.grid{grid-template-columns:1fr}main{padding:10px}}
+@media print{
+ body{background:#fff}header,.noprint,.modal{display:none!important}main{padding:0;max-width:none}
+ .panel{border:0;padding:0}
+ body.printing-sheet #app{display:none}body.printing-sheet #printArea{display:block}
+ @page{size:A4;margin:12mm}
+}
+</style>
+</head>
+<body>
+<header class="noprint">
+  <div class="logo">🏘️ <b>Soft<span>Property</span></b></div>
+  <nav id="nav"></nav>
+  <div style="margin-left:auto;font-size:12px;color:#b9cdee" id="coName"></div>
+</header>
+<main id="app"></main>
+<div id="printArea"></div>
+<script>
+/* ============ helpers ============ */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const p2=n=>String(n).padStart(2,'0');
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
+const dmy=i=>i?String(i).slice(0,10).split('-').reverse().join('/'):'';
+const num=v=>{const n=parseFloat(String(v==null?'':v).replace(/,/g,''));return isFinite(n)?n:0};
+const money=n=>{n=Math.round(num(n));return n<0?'('+Math.abs(n).toLocaleString('en-US')+')':n.toLocaleString('en-US')};
+const dayDiff=(a,b)=>Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/864e5);
+const mi=m=>+m.slice(0,4)*12+ +m.slice(5,7)-1;
+const miBack=i=>Math.floor(i/12)+'-'+p2(i%12+1);
+const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const mLabel=m=>m?MN[+m.slice(5,7)-1]+' '+m.slice(0,4):'';
+const PTYPES=['Land plot','Farm / agricultural land','House','Apartment building','Commercial building','Mixed-use building','Warehouse / industrial','Other'];
+const isLand=t=>/land/i.test(t||'');
+const TITLES=['Long-term land lease (emphyteutic)','Full ownership / freehold','Registered customary right','Other'];
+const PT_EX={dwelling:'Family dwelling (one building and its annexes)',vulnerable:'Owned by vulnerable persons (council decision)',state:'State / public institution (not used for profit or leasing)',diplomatic:'Diplomatic mission',smallagri:'Agriculture / livestock / forestry land of 2 hectares or less',unserviced:'Residential land with no basic infrastructure yet'};
+const DOCTYPES=['Land title / lease certificate','Sale agreement','Notary deed','Cadastral / survey plan','Building permit','Occupancy permit','Insurance policy','Valuation report','Tax clearance','Tenancy agreement','Other'];
+const TAXKINDS=['Property tax','Land lease fee','Rental income tax','Trading licence (Ipatante)','Insurance premium','Other'];
+const KEY='softproperty_v1';
+let mem=null;
+const blank=()=>({v:1,props:[],lastBackup:'',settings:{name:'',remind:60,share:50,brackets:[[180000,0],[1000000,20],[null,30]],sale:{reg:2,unreg:2.5,min:5000000}}});
+let db=blank();
+function load(){try{const r=localStorage.getItem(KEY);if(r){db=Object.assign(blank(),JSON.parse(r));db.settings=Object.assign(blank().settings,db.settings||{});}}catch(e){if(mem)db=mem}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){mem=db;toast('Could not save on this browser — export a backup now.')}}
+function toast(t){const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1d2433;color:#fff;padding:10px 18px;border-radius:10px;z-index:99;font-size:13px';document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
+const P=id=>db.props.find(p=>p.id===id);
+let view={page:'dash',id:null,tab:'details',rep:'register',year:new Date().getFullYear(),q:'',ftype:'',fowner:'',lease:null};
+
+/* ============ calculations ============ */
+function taxInfo(t){const out=num(t.amount)-num(t.paid);let s,c;
+  if(out<=0.5&&num(t.amount)>0){s='Paid';c='ok'}
+  else if(t.due&&t.due<today()){s='Overdue';c='bad'}
+  else if(t.due&&dayDiff(today(),t.due)<=db.settings.remind){s='Due soon';c='warn'}
+  else{s='Open';c='info'}
+  if(num(t.paid)>0&&out>0.5)s+=' (part-paid)';
+  return {out:Math.max(0,out),s,c}}
+function leaseCalc(l){const t=today().slice(0,7),s=(l.start||today()).slice(0,7);
+  const stop=l.end||(l.active===false?today():'');
+  const endM=stop&&stop.slice(0,7)<t?stop.slice(0,7):t;
+  const exp=Math.max(0,mi(endM)-mi(s)+1);
+  const paid=(l.payments||[]).reduce((a,p)=>a+num(p.months),0), rent=num(l.rent);
+  const owed=exp-paid;
+  return {exp,paid,owed,arrears:owed>0.001?owed*rent:0,advance:owed<-0.001?-owed*rent:0,through:paid>0?miBack(mi(s)+Math.ceil(paid-1e-9)-1):'',received:(l.payments||[]).reduce((a,p)=>a+num(p.amount),0)}}
+function propRent(p){let roll=0,arr=0;(p.leases||[]).forEach(l=>{if(l.active!==false&&!(l.end&&l.end<today()))roll+=num(l.rent);arr+=leaseCalc(l).arrears});return {roll,arr}}
+function rentReceived(p,y){let a=0;(p.leases||[]).forEach(l=>(l.payments||[]).forEach(x=>{if(String(x.date).slice(0,4)==String(y))a+=num(x.amount)}));return a}
+function rentalTax(received){const taxable=received*db.settings.share/100;let tax=0,prev=0;
+  db.settings.brackets.forEach(([lim,rate])=>{const up=lim==null||lim===''?Infinity:num(lim);const amt=Math.max(0,Math.min(taxable,up)-prev);tax+=amt*num(rate)/100;prev=up});
+  return {taxable,tax}}
+function ptCalc(p){const land=isLand(p.type),size=num(p.size),val=num(p.estValue);
+  if(p.ptExempt)return {tax:0,ex:1,why:'Exempt — '+(PT_EX[p.ptExempt]||'')};
+  if(land&&/agri|forest/i.test(p.use||'')&&size>0&&size<=20000)return {tax:0,ex:1,why:'Exempt — agriculture / forestry land of 2 hectares or less ('+money(size)+' m²)'};
+  if(!land){let r=num(p.ptRate),u=p.use||'';if(!(r>0))r=/commercial|mixed/i.test(u)?0.3:(/industrial/i.test(u)?0.1:0.5);
+    if(!(val>0))return {tax:0,need:'Enter the estimated market value (building and plot) in Edit to work out the tax.'};
+    return {tax:val*r/100,why:r+'% of the market value '+money(val)+' RWF (building and its plot)'}}
+  if(p.ptLandRate===''||p.ptLandRate==null)return {tax:0,need:'Land is taxed per m² (RWF 0 to 80, the rate depends on your district and the land\'s classification). Enter the rate on your notice in Edit — or tick an exemption if one applies.'};
+  const lr=num(p.ptLandRate),k=p.ptSurcharge==='yes'?2:1;
+  return {tax:size*lr*k,why:money(size)+' m² × RWF '+lr+' per m²'+(k===2?' × 2 (undeveloped plot surcharge +100%)':'')}}
+function saleTax(price,registered){const S=db.settings.sale,rate=registered?S.reg:S.unreg;
+  if(price<=num(S.min))return {rate,tax:0,why:'Sale price is not above '+money(S.min)+' RWF'};
+  return {rate,tax:price*rate/100,why:rate+'% of the sale price'}}
+function leaseEnd(p){if(p.leaseEnd)return p.leaseEnd;if(p.leaseStart&&num(p.leaseYears)>0){const y=+p.leaseStart.slice(0,4)+num(p.leaseYears);return y+p.leaseStart.slice(4)}return ''}
+function alerts(pid){const out=[],R=db.settings.remind,T=today();
+  db.props.filter(p=>!pid||p.id===pid).forEach(p=>{
+    const add=(lvl,date,text,tab)=>out.push({pid:p.id,name:p.name,lvl,date,text,tab});
+    (p.docs||[]).forEach(d=>{if(!d.expiry)return;const n=dayDiff(T,d.expiry);
+      if(n<0)add('bad',d.expiry,`${d.type} expired on ${dmy(d.expiry)}`,'docs');else if(n<=R)add('warn',d.expiry,`${d.type} expires in ${n} day(s) — ${dmy(d.expiry)}`,'docs')});
+    const le=leaseEnd(p);if(le){const n=dayDiff(T,le);if(n<0)add('bad',le,`Land lease ended on ${dmy(le)}`,'details');else if(n<=R*3)add('warn',le,`Land lease ends on ${dmy(le)} (${n} days)`,'details')}
+    (p.taxes||[]).forEach(t=>{const i=taxInfo(t);if(i.out<=0.5)return;
+      if(i.c==='bad')add('bad',t.due,`${t.kind} ${t.year||''}: ${money(i.out)} overdue since ${dmy(t.due)}`,'taxes');else if(i.c==='warn')add('warn',t.due,`${t.kind} ${t.year||''}: ${money(i.out)} due ${dmy(t.due)}`,'taxes')});
+    (p.leases||[]).forEach(l=>{const c=leaseCalc(l);if(c.arrears>=1)add('bad',T,`${l.tenant||'Tenant'}: rent arrears ${money(c.arrears)} (${(Math.round(c.owed*10)/10)} month(s))`,'rental');
+      if(l.end&&l.active!==false){const n=dayDiff(T,l.end);if(n>=0&&n<=R)add('warn',l.end,`Tenancy of ${l.tenant||'tenant'} ends ${dmy(l.end)}`,'rental')}});
+  });
+  return out.sort((a,b)=>(a.lvl===b.lvl?0:a.lvl==='bad'?-1:1)||String(a.date).localeCompare(b.date))}
+
+/* ============ modal form ============ */
+function fld(f,v){if(f.h)return `<div class="hd">${esc(f.h)}</div>`;
+  const val=v[f.k]==null?'':v[f.k],cls=f.full?' class="full"':'',lab=`<label>${esc(f.l)}${f.req?' *':''}</label>`;
+  let inp;
+  if(f.t==='select')inp=`<select name="${f.k}">${(f.o||[]).map(o=>{const ov=Array.isArray(o)?o[0]:o,ol=Array.isArray(o)?o[1]:o;return `<option value="${esc(ov)}" ${String(val)===String(ov)?'selected':''}>${esc(ol)}</option>`}).join('')}</select>`;
+  else if(f.t==='textarea')inp=`<textarea name="${f.k}" rows="3">${esc(val)}</textarea>`;
+  else inp=`<input name="${f.k}" type="${f.t==='number'?'number':f.t||'text'}" ${f.t==='number'?'step="any"':''} value="${esc(val)}" ${f.ph?`placeholder="${esc(f.ph)}"`:''} ${f.list?`list="${f.list}"`:''}>`;
+  return `<div${cls}>${lab}${inp}</div>`}
+function form(title,fields,vals,onSave,note){
+  const m=document.createElement('div');m.className='modal';
+  m.innerHTML=`<div class="box"><h3>${esc(title)}</h3>${note?`<div class="note">${note}</div>`:''}<div class="grid">${fields.map(f=>fld(f,vals||{})).join('')}</div><div class="bar"><button class="btn ghost" data-x>Cancel</button><button class="btn g" data-ok>Save</button></div></div>`;
+  document.body.appendChild(m);
+  const close=()=>m.remove();
+  m.querySelector('[data-x]').onclick=close;
+  m.querySelector('[data-ok]').onclick=()=>{const o={};
+    for(const f of fields){if(f.h)continue;const el=m.querySelector(`[name="${f.k}"]`);let x=el.value.trim();
+      if(f.req&&!x){alert(f.l+' is required.');el.focus();return}
+      o[f.k]=f.t==='number'?(x===''?'':num(x)):x}
+    if(onSave(o)!==false)close()};
+  const first=m.querySelector('input,select,textarea');if(first)first.focus()}
+
+/* ============ property forms ============ */
+function propFields(){return [
+ {h:'Identity'},{k:'name',l:'Property name',req:1,full:1,ph:'e.g. Kimironko plot 12'},
+ {k:'type',l:'Type',t:'select',o:PTYPES},{k:'upi',l:'UPI (parcel number)',ph:'1/03/05/02/1234'},
+ {k:'use',l:'Use (as on RRA)',t:'select',o:['Residential','Commercial','Industrial','Agricultural','Forestry','Mixed','Vacant / reserved']},{k:'status',l:'Status',t:'select',o:['Owned','For sale','Sold','Under construction','Disputed']},
+ {h:'Location'},
+ {k:'province',l:'Province / City'},{k:'district',l:'District'},{k:'sector',l:'Sector'},{k:'cell',l:'Cell'},{k:'village',l:'Village / street'},{k:'gps',l:'GPS (lat, long)',ph:'-1.9441, 30.0619'},
+ {h:'Size & building'},
+ {k:'size',l:'Plot size (m²)',t:'number'},{k:'built',l:'Built-up area (m²)',t:'number'},{k:'floors',l:'Floors',t:'number'},{k:'yearBuilt',l:'Year built',t:'number'},
+ {h:'Ownership & title'},
+ {k:'owner',l:'Owner',req:1,list:'ownersList'},{k:'ownerId',l:'Owner ID / TIN'},{k:'share',l:'Ownership share %',t:'number',ph:'100'},{k:'acqHow',l:'How acquired',t:'select',o:[['','Not known'],'Purchase','Inheritance','Gift','Construction','Other']},
+ {k:'acqDate',l:'Date acquired / received from NLA',t:'date'},{k:'acqCost',l:'Acquisition cost (RWF)',t:'number'},{k:'estValue',l:'Estimated market value today (RWF)',t:'number'},{k:'valDate',l:'Value estimated on',t:'date'},
+ {k:'titleType',l:'Title type',t:'select',o:[['','Not known']].concat(TITLES)},{k:'titleRef',l:'Title / certificate number'},{k:'leaseStart',l:'Lease start',t:'date'},{k:'leaseYears',l:'Lease length (years)',t:'number',ph:'e.g. 49'},{k:'leaseEnd',l:'Lease end (leave empty = start + years)',t:'date'},
+ {h:'Property tax (RRA) — used for the estimate in the Taxes & fees tab'},
+ {k:'ptExempt',l:'Exemption',t:'select',o:[['','None — taxable']].concat(Object.entries(PT_EX)),full:1},
+ {k:'ptRate',l:'Rate on market value % (empty = by use: 0.5 residential, 0.3 commercial, 0.1 industrial)',t:'number'},{k:'ptLandRate',l:'Land tax per m² (RWF 0–80, set by your district)',t:'number'},
+ {k:'ptSurcharge',l:'Undeveloped plot surcharge (+100%)',t:'select',o:[['','No'],['yes','Yes']]},
+ {k:'notes',l:'Notes',t:'textarea',full:1}]}
+function editProp(id){const p=id?P(id):null;
+  form(p?'Edit property':'Add a property',propFields(),p||{type:'Land plot',use:'Residential',status:'Owned',share:100,acqHow:'Purchase',titleType:TITLES[0]},o=>{
+    if(p)Object.assign(p,o);else{const n=Object.assign({id:uid(),docs:[],taxes:[],units:[],leases:[]},o);db.props.push(n);view.id=n.id;view.page='prop';view.tab='details'}
+    save();render()})}
+function crud(pid,list,fields,def,title,after){return (iid)=>{const p=P(pid),it=iid?p[list].find(x=>x.id===iid):null;
+  form((it?'Edit ':'Add ')+title,fields,it||def,o=>{if(it)Object.assign(it,o);else p[list].push(Object.assign({id:uid()},o));save();render()},after)}}
+const docFields=()=>[{k:'type',l:'Document',t:'select',o:DOCTYPES},{k:'ref',l:'Reference / number'},{k:'issued',l:'Issued on',t:'date'},{k:'expiry',l:'Expires on (if any)',t:'date'},{k:'where',l:'Where the original is kept',full:1,ph:'e.g. office safe, bank, lawyer'},{k:'note',l:'Note',t:'textarea',full:1}];
+const taxFields=()=>[{k:'kind',l:'Tax / fee',t:'select',o:TAXKINDS},{k:'year',l:'Year',t:'number'},{k:'due',l:'Last day to pay',t:'date',req:1},{k:'amount',l:'Amount due (RWF)',t:'number',req:1},{k:'paid',l:'Amount paid so far',t:'number'},{k:'paidDate',l:'Date paid',t:'date'},{k:'ref',l:'Payment / receipt reference'},{k:'note',l:'Note',t:'textarea',full:1}];
+const unitFields=()=>[{k:'name',l:'Unit / room / shop name',req:1},{k:'size',l:'Size (m²)',t:'number'},{k:'note',l:'Note',t:'textarea',full:1}];
+function leaseFields(p){return [{k:'tenant',l:'Tenant name',req:1},{k:'phone',l:'Phone'},{k:'unit',l:'Unit',t:'select',o:[['','Whole property']].concat((p.units||[]).map(u=>[u.name,u.name]))},{k:'rent',l:'Rent per month (RWF)',t:'number',req:1},
+ {k:'start',l:'Rent counted from (first month)',t:'date',req:1},{k:'end',l:'Tenancy ends (if fixed)',t:'date'},{k:'deposit',l:'Deposit held (RWF)',t:'number'},{k:'active',l:'Status',t:'select',o:[['true','Active'],['false','Ended']]},{k:'note',l:'Note',t:'textarea',full:1}]}
+function editLease(pid,iid){const p=P(pid),it=iid?p.leases.find(x=>x.id===iid):null;
+  const v=it?Object.assign({},it,{active:it.active===false?'false':'true'}):{active:'true',start:today()};
+  form(it?'Edit tenancy':'Add a tenant',leaseFields(p),v,o=>{o.active=o.active!=='false';if(it)Object.assign(it,o);else p.leases.push(Object.assign({id:uid(),payments:[]},o));save();render()})}
+function addPay(pid,lid){const p=P(pid),l=p.leases.find(x=>x.id===lid),c=leaseCalc(l);
+  form('Record rent received — '+(l.tenant||''),[{k:'date',l:'Date received',t:'date',req:1},{k:'amount',l:'Amount received (RWF)',t:'number',req:1},{k:'months',l:'Months this pays for',t:'number',req:1,ph:'amount ÷ rent'},{k:'note',l:'Note / receipt no.',full:1}],
+    {date:today(),amount:num(l.rent),months:1},o=>{if(o.months<=0){alert('Months must be above zero.');return false}(l.payments=l.payments||[]).push(Object.assign({id:uid()},o));save();render()},
+    `Rent is paid in advance: each month paid counts as a full month. Rent is ${money(l.rent)}/month${c.through?`; paid through <b>${mLabel(c.through)}</b> so far`:''}.`)}
+
+/* ============ views ============ */
+function chip(t,c){return `<span class="chip ${c}">${esc(t)}</span>`}
+function kv(rows){return `<div class="kv">${rows.filter(r=>r).map(([k,v])=>`<div><b>${esc(k)}</b><span>${v===''||v==null?'<i style="color:#aab">—</i>':v}</span></div>`).join('')}</div>`}
+function locText(p){return [p.village,p.cell,p.sector,p.district,p.province].filter(Boolean).map(esc).join(', ')}
+function mapLink(p){if(!p.gps)return '';const q=encodeURIComponent(p.gps);return `<a href="https://www.google.com/maps?q=${q}" target="_blank" rel="noopener">${esc(p.gps)} ↗ map</a>`}
+function propValue(p){return num(p.estValue)||num(p.acqCost)}
+
+function vDash(){const ps=db.props,al=alerts();
+  const land=ps.filter(p=>isLand(p.type)).length,bld=ps.length-land;
+  let roll=0,arr=0,taxOut=0,units=0;ps.forEach(p=>{const r=propRent(p);roll+=r.roll;arr+=r.arr;(p.taxes||[]).forEach(t=>taxOut+=taxInfo(t).out);(p.leases||[]).forEach(l=>{if(l.active!==false)units++})});
+  const cost=ps.reduce((a,p)=>a+num(p.acqCost),0),val=ps.reduce((a,p)=>a+propValue(p),0);
+  const byType={};ps.forEach(p=>byType[p.type]=(byType[p.type]||0)+propValue(p));const mx=Math.max(1,...Object.values(byType));
+  const cols=['#16407a','#1f7a3d','#b8860b','#6a3fa0','#0e7c86','#c0392b','#e08a00','#55606f'];
+  return `<h1>Dashboard</h1><p class="sub">Every land plot and building in one place — what you own, the papers, the taxes and the rent.</p>
+  <div class="cards">
+   <div class="card"><div class="k">Properties</div><div class="v">${ps.length}</div><div class="s">${land} land · ${bld} buildings</div></div>
+   <div class="card g"><div class="k">Acquisition cost</div><div class="v">${money(cost)}</div><div class="s">RWF</div></div>
+   <div class="card t"><div class="k">Estimated value</div><div class="v">${money(val)}</div><div class="s">RWF (value, or cost if no estimate)</div></div>
+   <div class="card p"><div class="k">Tenants</div><div class="v">${units}</div><div class="s">rent roll ${money(roll)} / month</div></div>
+   <div class="card r"><div class="k">Rent arrears</div><div class="v">${money(arr)}</div><div class="s">RWF owed by tenants</div></div>
+   <div class="card o"><div class="k">Taxes & fees unpaid</div><div class="v">${money(taxOut)}</div><div class="s">RWF outstanding</div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:minmax(300px,3fr) minmax(260px,2fr);gap:16px">
+   <div class="panel"><h2>⚠ Needs attention (${al.length})</h2>${al.length?al.slice(0,12).map(a=>`<div class="alert ${a.lvl}" data-open="${a.pid}" data-tab="${a.tab}"><div><b>${esc(a.name)}</b><br><span style="font-size:13px">${esc(a.text)}</span></div></div>`).join('')+(al.length>12?`<p class="sub"><a href="#" data-nav="remind">See all ${al.length} reminders</a></p>`:''):'<div class="empty">✅ Nothing is overdue or about to expire.</div>'}</div>
+   <div class="panel"><h2>Value by type</h2><div class="bars">${Object.keys(byType).length?Object.entries(byType).map(([k,v],i)=>`<div class="b"><span style="width:140px">${esc(k)}</span><i style="width:${Math.max(4,v/mx*100)}%;max-width:55%;background:${cols[i%cols.length]}"></i><b>${money(v)}</b></div>`).join(''):'<div class="empty">No properties yet.</div>'}</div></div>
+  </div>
+  ${ps.length?'':`<div class="panel empty"><p style="font-size:16px">Start by adding your first property.</p><button class="btn g" data-add="prop">＋ Add a property</button></div>`}`}
+
+function vProps(){let ps=db.props.slice();
+  const q=view.q.toLowerCase();
+  if(q)ps=ps.filter(p=>[p.name,p.upi,p.owner,p.district,p.sector,p.cell,p.village,p.titleRef].join(' ').toLowerCase().includes(q));
+  if(view.ftype)ps=ps.filter(p=>p.type===view.ftype);if(view.fowner)ps=ps.filter(p=>p.owner===view.fowner);
+  const owners=[...new Set(db.props.map(p=>p.owner).filter(Boolean))].sort();
+  return `<div class="row"><h1 style="margin:0 12px 0 0">Properties</h1><button class="btn g" data-add="prop">＋ Add a property</button><button class="btn ghost" data-csv="register">⬇ Export CSV</button></div>
+  <div class="row noprint"><input id="q" placeholder="Search name, UPI, owner, place…" value="${esc(view.q)}" style="min-width:260px"><select id="ft"><option value="">All types</option>${PTYPES.map(t=>`<option ${view.ftype===t?'selected':''}>${t}</option>`).join('')}</select><select id="fo"><option value="">All owners</option>${owners.map(o=>`<option ${view.fowner===o?'selected':''}>${esc(o)}</option>`).join('')}</select></div>
+  <div class="panel" style="padding:0;overflow-x:auto"><table id="regTbl"><thead><tr><th>Property</th><th>Type</th><th>UPI</th><th>Location</th><th class="n">Size m²</th><th>Owner</th><th class="n">Value (RWF)</th><th class="n">Rent / month</th><th>Alerts</th></tr></thead><tbody>
+  ${ps.length?ps.map(p=>{const a=alerts(p.id),bad=a.filter(x=>x.lvl==='bad').length,w=a.length-bad;return `<tr class="click" data-open="${p.id}"><td><b>${esc(p.name)}</b>${p.status&&p.status!=='Owned'?` ${chip(p.status,'gray')}`:''}</td><td>${esc(p.type)}</td><td>${esc(p.upi)}</td><td>${locText(p)}</td><td class="n">${p.size?money(p.size):''}</td><td>${esc(p.owner)}${num(p.share)&&num(p.share)<100?` (${num(p.share)}%)`:''}</td><td class="n">${money(propValue(p))}</td><td class="n">${propRent(p).roll?money(propRent(p).roll):''}</td><td>${bad?chip(bad+' urgent','bad')+' ':''}${w?chip(w+' soon','warn'):''}${!a.length?chip('OK','ok'):''}</td></tr>`}).join(''):`<tr><td colspan="9" class="empty">${db.props.length?'No property matches the filter.':'No property yet — press “Add a property”.'}</td></tr>`}
+  </tbody></table></div>`}
+
+function tblDocs(p,ro){const l=(p.docs||[]).slice().sort((a,b)=>String(a.expiry||'9999').localeCompare(String(b.expiry||'9999')));
+  return `<table><thead><tr><th>Document</th><th>Reference</th><th>Issued</th><th>Expires</th><th>Status</th><th>Kept at</th>${ro?'':'<th></th>'}</tr></thead><tbody>${l.length?l.map(d=>{let st=chip('No expiry','gray');if(d.expiry){const n=dayDiff(today(),d.expiry);st=n<0?chip('Expired','bad'):n<=db.settings.remind?chip(n+' days left','warn'):chip('Valid','ok')}
+   return `<tr><td><b>${esc(d.type)}</b>${d.note?`<br><span style="font-size:12px;color:var(--soft)">${esc(d.note)}</span>`:''}</td><td>${esc(d.ref)}</td><td>${dmy(d.issued)}</td><td>${dmy(d.expiry)}</td><td>${st}</td><td>${esc(d.where)}</td>${ro?'':`<td style="white-space:nowrap"><button class="btn ghost sm" data-edit="doc" data-p="${p.id}" data-i="${d.id}">Edit</button> <button class="btn ghost sm" data-del="docs" data-p="${p.id}" data-i="${d.id}">✕</button></td>`}</tr>`}).join(''):`<tr><td colspan="7" class="empty">No documents recorded.</td></tr>`}</tbody></table>`}
+function tblTaxes(p,ro){const l=(p.taxes||[]).slice().sort((a,b)=>String(b.due).localeCompare(String(a.due)));let ta=0,tp=0;
+  return `<table><thead><tr><th>Tax / fee</th><th>Year</th><th>Due</th><th class="n">Amount</th><th class="n">Paid</th><th class="n">Outstanding</th><th>Status</th><th>Paid on / ref</th>${ro?'':'<th></th>'}</tr></thead><tbody>${l.length?l.map(t=>{const i=taxInfo(t);ta+=num(t.amount);tp+=num(t.paid);
+   return `<tr><td><b>${esc(t.kind)}</b></td><td>${esc(t.year)}</td><td>${dmy(t.due)}</td><td class="n">${money(t.amount)}</td><td class="n">${money(t.paid)}</td><td class="n">${money(i.out)}</td><td>${chip(i.s,i.c)}</td><td>${dmy(t.paidDate)} ${esc(t.ref)}</td>${ro?'':`<td style="white-space:nowrap">${i.out>0.5?`<button class="btn g sm" data-paytax="${t.id}" data-p="${p.id}">Mark paid</button> `:''}<button class="btn ghost sm" data-edit="tax" data-p="${p.id}" data-i="${t.id}">Edit</button> <button class="btn ghost sm" data-del="taxes" data-p="${p.id}" data-i="${t.id}">✕</button></td>`}</tr>`}).join(''):`<tr><td colspan="9" class="empty">No taxes or fees recorded.</td></tr>`}</tbody>${l.length?`<tfoot><tr><td colspan="3">Total</td><td class="n">${money(ta)}</td><td class="n">${money(tp)}</td><td class="n">${money(ta-tp)}</td><td colspan="${ro?2:3}"></td></tr></tfoot>`:''}</table>`}
+function tblLeases(p,ro){const l=p.leases||[];
+  return `<table><thead><tr><th>Tenant</th><th>Unit</th><th class="n">Rent / month</th><th>From</th><th>Paid through</th><th class="n">Arrears</th><th>Status</th>${ro?'':'<th></th>'}</tr></thead><tbody>${l.length?l.map(x=>{const c=leaseCalc(x),act=x.active!==false&&!(x.end&&x.end<today());
+   return `<tr><td><b>${esc(x.tenant)}</b>${x.phone?`<br><span style="font-size:12px;color:var(--soft)">${esc(x.phone)}</span>`:''}</td><td>${esc(x.unit||'Whole property')}</td><td class="n">${money(x.rent)}</td><td>${mLabel((x.start||'').slice(0,7))}${x.end?` → ${dmy(x.end)}`:''}</td><td>${c.through?mLabel(c.through):'—'}</td><td class="n" style="${c.arrears>=1?'color:#c0392b;font-weight:700':''}">${c.arrears>=1?money(c.arrears):(c.advance>=1?'+'+money(c.advance)+' advance':'–')}</td><td>${act?chip('Active','ok'):chip('Ended','gray')}</td>${ro?'':`<td style="white-space:nowrap"><button class="btn sm" data-lease="${x.id}">Payments</button> <button class="btn g sm" data-pay="${x.id}" data-p="${p.id}">＋ Rent</button> <button class="btn ghost sm" data-edit="lease" data-p="${p.id}" data-i="${x.id}">Edit</button> <button class="btn ghost sm" data-del="leases" data-p="${p.id}" data-i="${x.id}">✕</button></td>`}</tr>`}).join(''):`<tr><td colspan="8" class="empty">No tenant recorded.</td></tr>`}</tbody></table>`}
+function tblPays(p,l){const pays=(l.payments||[]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  return `<div class="panel" style="background:#f7faff"><div class="row"><h2 style="margin:0">Rent received — ${esc(l.tenant)}</h2><button class="btn ghost sm" data-lease="">Close</button></div>
+  <table><thead><tr><th>Date</th><th class="n">Amount</th><th class="n">Months</th><th>Note</th><th></th></tr></thead><tbody>${pays.length?pays.map(x=>`<tr><td>${dmy(x.date)}</td><td class="n">${money(x.amount)}</td><td class="n">${num(x.months)}</td><td>${esc(x.note)}</td><td><button class="btn ghost sm" data-delpay="${x.id}" data-l="${l.id}" data-p="${p.id}">✕</button></td></tr>`).join(''):'<tr><td colspan="5" class="empty">No rent recorded yet.</td></tr>'}</tbody></table></div>`}
+function tblUnits(p,ro){const u=p.units||[];return `<table><thead><tr><th>Unit</th><th class="n">Size m²</th><th>Tenant now</th><th>Note</th>${ro?'':'<th></th>'}</tr></thead><tbody>${u.length?u.map(x=>{const t=(p.leases||[]).find(l=>l.unit===x.name&&l.active!==false&&!(l.end&&l.end<today()));return `<tr><td><b>${esc(x.name)}</b></td><td class="n">${x.size?money(x.size):''}</td><td>${t?esc(t.tenant):chip('Vacant','warn')}</td><td>${esc(x.note)}</td>${ro?'':`<td style="white-space:nowrap"><button class="btn ghost sm" data-edit="unit" data-p="${p.id}" data-i="${x.id}">Edit</button> <button class="btn ghost sm" data-del="units" data-p="${p.id}" data-i="${x.id}">✕</button></td>`}</tr>`}).join(''):'<tr><td colspan="5" class="empty">No units listed (optional — useful for apartments, shops, rooms).</td></tr>'}</tbody></table>`}
+function detailsHtml(p){const le=leaseEnd(p),n=le?dayDiff(today(),le):null;
+  return `<h2>Identity & location</h2>${kv([['Type',esc(p.type)],['UPI',esc(p.upi)],['Use',esc(p.use)],['Status',esc(p.status)],['Location',locText(p)],['GPS',mapLink(p)],['Plot size',p.size?money(p.size)+' m²':''],!isLand(p.type)?['Built-up area',p.built?money(p.built)+' m²':'']:null,!isLand(p.type)?['Floors / year built',[p.floors,p.yearBuilt].filter(Boolean).join(' / ')]:null])}
+  <h2 style="margin-top:18px">Ownership & title</h2>${kv([['Owner',esc(p.owner)],['Owner ID / TIN',esc(p.ownerId)],['Ownership share',p.share?num(p.share)+'%':''],['How acquired',esc(p.acqHow)],['Date acquired',dmy(p.acqDate)],['Acquisition cost',p.acqCost?money(p.acqCost)+' RWF':''],['Estimated value',p.estValue?money(p.estValue)+' RWF'+(p.valDate?` (as at ${dmy(p.valDate)})`:''):''],['Title type',esc(p.titleType)],['Title / certificate no.',esc(p.titleRef)],['Lease start',dmy(p.leaseStart)],['Lease length',p.leaseYears?num(p.leaseYears)+' years':''],['Lease end',le?dmy(le)+(n!=null?(n<0?' '+chip('ended','bad'):' '+chip(Math.floor(n/365.25*10)/10+' yrs left','info')):''):'']])}
+  ${p.notes?`<h2 style="margin-top:18px">Notes</h2><p style="white-space:pre-wrap;margin:0">${esc(p.notes)}</p>`:''}`}
+function vProp(){const p=P(view.id);if(!p){view.page='props';return vProps()}
+  const a=alerts(p.id),r=propRent(p),tabs=[['details','Details'],['docs','Documents ('+(p.docs||[]).length+')'],['taxes','Taxes & fees ('+(p.taxes||[]).length+')'],['rental','Rental & tenants ('+(p.leases||[]).length+')']];
+  let body='';
+  if(view.tab==='details')body=detailsHtml(p);
+  if(view.tab==='docs')body=`<div class="row"><h2 style="margin:0">Documents</h2><button class="btn g" data-add="doc" data-p="${p.id}">＋ Add a document</button></div>${tblDocs(p)}`;
+  if(view.tab==='taxes'){const pc=ptCalc(p),yy=new Date().getFullYear();
+    body=`<div class="panel" style="background:#f2f8f3;border-color:#bfe0c8"><h2>Immovable property tax — estimate for ${yy}</h2>${pc.need?`<div class="note" style="margin:0">${esc(pc.need)}</div>`:`<div style="font-size:24px;font-weight:800;color:${pc.ex?'#1f7a3d':'#c0392b'}">${pc.ex?'Exempt — RWF 0':money(pc.tax)+' RWF'}</div><div class="sub" style="margin:4px 0 0">${esc(pc.why)}</div>`}
+      ${(!pc.need&&!pc.ex)?`<div style="margin-top:8px"><button class="btn g sm" data-ptadd="${p.id}">＋ Add this to Taxes & fees</button></div>`:''}
+      <p class="sub" style="margin:8px 0 0;font-size:12px">An estimate from the rules you gave (0.5% residential, 0.3% commercial, 0.1% industrial on market value; land RWF 0–80 per m²). The amount on your RRA / district notice is the one to pay.</p></div>
+    <div class="panel" style="background:#fff8ec;border-color:#f0d9a8"><h2>If you sell — transfer tax</h2><div class="row"><input id="salePrice" type="number" placeholder="Sale price (RWF)" style="min-width:200px"><select id="saleReg"><option value="0">Seller not registered for income tax (${db.settings.sale.unreg}%)</option><option value="1">Seller registered for income tax (${db.settings.sale.reg}%)</option></select><b id="saleOut" style="font-size:18px;color:#c0392b"></b></div>
+      <p class="sub" style="margin:0;font-size:12px">Estimate: rate × sale price, only when the price is above ${money(db.settings.sale.min)} RWF. The official figure is the one the eTax “real estate sold” form calculates. Rates are in Settings.</p></div>
+    <div class="row"><h2 style="margin:0">Taxes & fees</h2><button class="btn g" data-add="tax" data-p="${p.id}">＋ Add a tax / fee</button></div><div class="note">Dates and amounts come from your notice or RRA / district statement — the due date suggested for a new line is only a starting point, change it to the date on your notice.</div>${tblTaxes(p)}`}
+  if(view.tab==='rental'){const l=view.lease?(p.leases||[]).find(x=>x.id===view.lease):null;
+    body=`<div class="row"><h2 style="margin:0">Tenants</h2><button class="btn g" data-add="lease" data-p="${p.id}">＋ Add a tenant</button></div>${tblLeases(p)}${l?tblPays(p,l):''}
+    <div class="row" style="margin-top:18px"><h2 style="margin:0">Units / rooms</h2><button class="btn" data-add="unit" data-p="${p.id}">＋ Add a unit</button></div>${tblUnits(p)}`}
+  return `<div class="row noprint"><button class="btn ghost" data-nav="props">← All properties</button></div>
+  <div class="phead"><div class="photo" style="${p.photo?`background-image:url(${p.photo})`:''}">${p.photo?'':(isLand(p.type)?'🌳':'🏢')}</div>
+   <div style="flex:1;min-width:240px"><h1>${esc(p.name)}</h1><div>${chip(p.type,'info')} ${p.upi?chip('UPI '+p.upi,'gray'):''} ${p.status&&p.status!=='Owned'?chip(p.status,'warn'):''} ${p.owner?chip(p.owner,'gray'):''}</div>
+   <p class="sub" style="margin:6px 0 0">${locText(p)||'No location yet'} ${r.roll?` · rent ${money(r.roll)}/month`:''}</p></div>
+   <div class="noprint" style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn ghost" data-photo="${p.id}">📷 Photo</button><button class="btn ghost" data-edit="prop" data-p="${p.id}">✎ Edit</button><button class="btn" data-sheet="${p.id}">🖨 Print sheet</button><button class="btn r" data-delprop="${p.id}">Delete</button></div></div>
+  ${a.length?`<div class="panel" style="padding:10px">${a.map(x=>`<div class="alert ${x.lvl}" data-tab="${x.tab}" data-goto="1"><div>${esc(x.text)}</div></div>`).join('')}</div>`:''}
+  <div class="tabs noprint">${tabs.map(([k,l])=>`<button class="${view.tab===k?'on':''}" data-tab="${k}">${l}</button>`).join('')}</div>
+  <div class="panel">${body}</div>`}
+
+function vRemind(){const al=alerts();return `<h1>Reminders</h1><p class="sub">Everything overdue or coming up within ${db.settings.remind} days (leases: ${db.settings.remind*3} days). Change this in Settings.</p>
+  <div class="panel">${al.length?al.map(a=>`<div class="alert ${a.lvl}" data-open="${a.pid}" data-tab="${a.tab}"><div><b>${esc(a.name)}</b> — ${esc(a.text)}</div></div>`).join(''):'<div class="empty">✅ Nothing to do — no document, tax or rent needs attention.</div>'}</div>`}
+
+function vReports(){const R=[['register','Property register'],['docs','Documents & expiry'],['taxes','Taxes & fees'],['rent','Rent roll & arrears'],['rtax','Rental income tax estimate']];
+  const y=view.year,yrs=[];for(let i=new Date().getFullYear()+1;i>=new Date().getFullYear()-8;i--)yrs.push(i);
+  const ysel=`<select id="ry">${yrs.map(v=>`<option ${v==y?'selected':''}>${v}</option>`).join('')}</select>`;
+  let b='';const co=esc(db.settings.name||'');
+  if(view.rep==='register'){b=`<table><thead><tr><th>Property</th><th>Type</th><th>UPI</th><th>Location</th><th class="n">Plot m²</th><th>Owner</th><th>Title</th><th>Acquired</th><th class="n">Cost</th><th class="n">Est. value</th></tr></thead><tbody>${db.props.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${esc(p.type)}</td><td>${esc(p.upi)}</td><td>${locText(p)}</td><td class="n">${p.size?money(p.size):''}</td><td>${esc(p.owner)}</td><td>${esc(p.titleType)} ${esc(p.titleRef)}</td><td>${dmy(p.acqDate)}</td><td class="n">${money(p.acqCost)}</td><td class="n">${money(propValue(p))}</td></tr>`).join('')||'<tr><td colspan="10" class="empty">No properties.</td></tr>'}</tbody><tfoot><tr><td colspan="8">Total</td><td class="n">${money(db.props.reduce((a,p)=>a+num(p.acqCost),0))}</td><td class="n">${money(db.props.reduce((a,p)=>a+propValue(p),0))}</td></tr></tfoot></table>`}
+  if(view.rep==='docs'){const rows=[];db.props.forEach(p=>(p.docs||[]).forEach(d=>rows.push([p,d])));rows.sort((a,b)=>String(a[1].expiry||'9999').localeCompare(String(b[1].expiry||'9999')));
+    b=`<table><thead><tr><th>Property</th><th>Document</th><th>Reference</th><th>Issued</th><th>Expires</th><th>Status</th><th>Kept at</th></tr></thead><tbody>${rows.map(([p,d])=>{let st=chip('No expiry','gray');if(d.expiry){const n=dayDiff(today(),d.expiry);st=n<0?chip('Expired','bad'):n<=db.settings.remind?chip(n+' days left','warn'):chip('Valid','ok')}return `<tr><td>${esc(p.name)}</td><td>${esc(d.type)}</td><td>${esc(d.ref)}</td><td>${dmy(d.issued)}</td><td>${dmy(d.expiry)}</td><td>${st}</td><td>${esc(d.where)}</td></tr>`}).join('')||'<tr><td colspan="7" class="empty">No documents.</td></tr>'}</tbody></table>`}
+  if(view.rep==='taxes'){const rows=[];db.props.forEach(p=>(p.taxes||[]).forEach(t=>{if(!t.year||t.year==y||String(t.due).slice(0,4)==y)rows.push([p,t])}));let ta=0,tp=0;
+    b=`<div class="row noprint">Year ${ysel}</div><table><thead><tr><th>Property</th><th>Tax / fee</th><th>Due</th><th class="n">Amount</th><th class="n">Paid</th><th class="n">Outstanding</th><th>Status</th></tr></thead><tbody>${rows.map(([p,t])=>{const i=taxInfo(t);ta+=num(t.amount);tp+=num(t.paid);return `<tr><td>${esc(p.name)}</td><td>${esc(t.kind)}</td><td>${dmy(t.due)}</td><td class="n">${money(t.amount)}</td><td class="n">${money(t.paid)}</td><td class="n">${money(i.out)}</td><td>${chip(i.s,i.c)}</td></tr>`}).join('')||'<tr><td colspan="7" class="empty">Nothing recorded for this year.</td></tr>'}</tbody><tfoot><tr><td colspan="3">Total ${y}</td><td class="n">${money(ta)}</td><td class="n">${money(tp)}</td><td class="n">${money(ta-tp)}</td><td></td></tr></tfoot></table>`}
+  if(view.rep==='rent'){let tr=0,ta=0;b=`<table><thead><tr><th>Property</th><th>Tenant</th><th>Unit</th><th class="n">Rent / month</th><th>Paid through</th><th class="n">Arrears</th><th>Status</th></tr></thead><tbody>${db.props.map(p=>(p.leases||[]).map(l=>{const c=leaseCalc(l),act=l.active!==false&&!(l.end&&l.end<today());if(act)tr+=num(l.rent);ta+=c.arrears;return `<tr><td>${esc(p.name)}</td><td>${esc(l.tenant)}</td><td>${esc(l.unit||'Whole property')}</td><td class="n">${money(l.rent)}</td><td>${c.through?mLabel(c.through):'—'}</td><td class="n" style="${c.arrears>=1?'color:#c0392b;font-weight:700':''}">${money(c.arrears)}</td><td>${act?chip('Active','ok'):chip('Ended','gray')}</td></tr>`}).join('')).join('')||'<tr><td colspan="7" class="empty">No tenants.</td></tr>'}</tbody><tfoot><tr><td colspan="3">Total (active rent / all arrears)</td><td class="n">${money(tr)}</td><td></td><td class="n">${money(ta)}</td><td></td></tr></tfoot></table>`}
+  if(view.rep==='rtax'){let tot=0;const rows=db.props.map(p=>[p,rentReceived(p,y)]).filter(x=>x[1]>0);rows.forEach(x=>tot+=x[1]);const e=rentalTax(tot);
+    b=`<div class="row noprint">Year ${ysel}</div><table><thead><tr><th>Property</th><th>Owner</th><th class="n">Rent received in ${y}</th></tr></thead><tbody>${rows.map(([p,v])=>`<tr><td>${esc(p.name)}</td><td>${esc(p.owner)}</td><td class="n">${money(v)}</td></tr>`).join('')||'<tr><td colspan="3" class="empty">No rent recorded for this year.</td></tr>'}</tbody><tfoot><tr><td colspan="2">Total rent received</td><td class="n">${money(tot)}</td></tr></tfoot></table>
+    <div class="panel" style="margin-top:14px"><div class="kv"><div><b>Taxable share (${db.settings.share}% of rent)</b><span>${money(e.taxable)}</span></div><div><b>Estimated rental income tax</b><span style="font-size:20px;font-weight:800;color:#c0392b">${money(e.tax)} RWF</span></div></div>
+    <p class="sub" style="margin:10px 0 0">Estimate only: brackets are ${db.settings.brackets.map(([l,r])=>(l==null||l===''?'above':'up to '+money(l))+' '+r+'%').join(', ')}. The brackets apply to <b>one taxpayer's total</b> rental income, so use it for one owner at a time. Change the share and brackets in Settings.</p></div>`}
+  return `<div class="row"><h1 style="margin:0 12px 0 0">Reports</h1><button class="btn" data-print="1">🖨 Print / Save as PDF</button><button class="btn ghost" data-csv="rep">⬇ Export CSV</button></div>
+  <div class="tabs noprint">${R.map(([k,l])=>`<button class="${view.rep===k?'on':''}" data-rep="${k}">${l}</button>`).join('')}</div>
+  <div class="panel" id="repArea" style="overflow-x:auto"><div style="font-size:20px;font-weight:800;color:var(--navy)">${co||'Property report'}</div><div class="sub">${R.find(r=>r[0]===view.rep)[1]} — as at ${dmy(today())}</div>${b}</div>`}
+
+function vSettings(){const s=db.settings,bk=s.brackets;
+  const old=db.lastBackup?dayDiff(db.lastBackup,today()):null;
+  return `<h1>Settings & backup</h1><p class="sub">Your data is saved on this device (in this browser). Export a backup file regularly and keep it safe.</p>
+  <div class="panel"><h2>Backup</h2><div class="row"><button class="btn g" data-backup="1">⬇ Export backup file</button><label class="btn ghost" style="margin:0">⬆ Import backup <input type="file" id="imp" accept=".json,application/json" style="display:none"></label><label class="btn ghost" style="margin:0">＋ Add properties from a file <input type="file" id="mrg" accept=".json,application/json" style="display:none"></label><span class="sub" style="margin:0">${db.lastBackup?'Last backup: '+dmy(db.lastBackup)+(old>30?' — more than 30 days ago':''):'No backup made yet.'}</span></div>
+  <p class="sub" style="margin:0"><b>Import backup</b> replaces everything on this device. <b>Add properties from a file</b> keeps what you have and adds the properties that are not there yet (matched by UPI).</p></div>
+  <div class="panel"><h2>General</h2><div class="grid"><div><label>Your name / company (printed on reports)</label><input id="sname" value="${esc(s.name)}"></div><div><label>Remind me this many days before a deadline</label><input id="sdays" type="number" value="${s.remind}"></div></div></div>
+  <div class="panel"><h2>Tax rules used for estimates</h2><div class="grid"><div><label>Taxable share of rent received (%)</label><input id="sshare" type="number" value="${s.share}"></div><div></div>
+   ${bk.map((b,i)=>`<div><label>Bracket ${i+1}: up to (RWF) — empty = no limit</label><input data-bl="${i}" type="number" value="${b[0]==null?'':b[0]}"></div><div><label>Rate (%)</label><input data-br="${i}" type="number" value="${b[1]}"></div>`).join('')}</div>
+  </div><div class="grid" style="margin-top:12px"><div><label>Transfer tax — seller NOT registered (%)</label><input id="ssu" type="number" value="${s.sale.unreg}"></div><div><label>Transfer tax — seller registered (%)</label><input id="ssr" type="number" value="${s.sale.reg}"></div><div><label>Transfer tax applies when price is above (RWF)</label><input id="ssm" type="number" value="${s.sale.min}"></div></div>
+  <div class="bar"><button class="btn g" data-savesettings="1">Save settings</button></div></div>
+  <div class="panel"><h2>Danger zone</h2><button class="btn r" data-wipe="1">Delete all data on this device</button></div>`}
+
+function sheetHtml(p){const co=esc(db.settings.name||'');
+  return `<div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #16407a;padding-bottom:8px;margin-bottom:12px"><div><div style="font-size:12px;color:#666">${co}</div><div style="font-size:24px;font-weight:800;color:#16407a">${esc(p.name)}</div><div>${esc(p.type)}${p.upi?' · UPI '+esc(p.upi):''}</div></div><div style="text-align:right;font-size:12px;color:#666">Property sheet<br>Printed ${dmy(today())}</div></div>
+  ${p.photo?`<img src="${p.photo}" style="max-height:170px;border-radius:8px;margin-bottom:10px">`:''}
+  ${detailsHtml(p)}<h2 style="margin-top:18px">Documents</h2>${tblDocs(p,1)}<h2 style="margin-top:18px">Taxes & fees</h2>${tblTaxes(p,1)}${(p.leases||[]).length?`<h2 style="margin-top:18px">Tenants</h2>${tblLeases(p,1)}`:''}`}
+
+/* ============ render & events ============ */
+function render(){
+  $('#coName').textContent=db.settings.name||'';
+  $('#nav').innerHTML=[['dash','Dashboard'],['props','Properties'],['remind','Reminders ('+alerts().length+')'],['reports','Reports'],['settings','Settings']].map(([k,l])=>`<button data-nav="${k}" class="${(view.page===k||(view.page==='prop'&&k==='props'))?'on':''}">${l}</button>`).join('');
+  const f={dash:vDash,props:vProps,prop:vProp,remind:vRemind,reports:vReports,settings:vSettings}[view.page]||vDash;
+  let h=f();
+  if(db.props.length&&view.page!=='settings'&&(!db.lastBackup||dayDiff(db.lastBackup,today())>30))h=`<div class="note noprint">💾 ${db.lastBackup?'Your last backup is more than 30 days old.':'You have not made a backup yet.'} <a href="#" data-nav="settings">Export a backup file</a> so your data is safe if the browser is cleared.</div>`+h;
+  $('#app').innerHTML=h+`<datalist id="ownersList">${[...new Set(db.props.map(p=>p.owner).filter(Boolean))].map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`;
+  const q=$('#q');if(q){q.oninput=()=>{view.q=q.value;const pos=q.selectionStart;render();const n=$('#q');n.focus();n.setSelectionRange(pos,pos)}}
+  const ft=$('#ft');if(ft)ft.onchange=()=>{view.ftype=ft.value;render()};const fo=$('#fo');if(fo)fo.onchange=()=>{view.fowner=fo.value;render()};
+  const ry=$('#ry');if(ry)ry.onchange=()=>{view.year=+ry.value;render()};
+  wireMerge();const imp=$('#imp');if(imp)imp.onchange=()=>{const f=imp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.props))throw 0;if(!confirm('Replace everything on this device with this backup?'))return;db=Object.assign(blank(),d);save();view.page='dash';render();toast('Backup restored.')}catch(e){alert('This file is not a SoftProperty backup.')}};r.readAsText(f)};
+}
+function wireMerge(){const m=$('#mrg');if(!m)return;m.onchange=()=>{const f=m.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.props))throw 0;
+  const have=new Set(db.props.map(p=>(p.upi||'').trim()).filter(Boolean));let n=0,sk=0;d.props.forEach(p=>{if(p.upi&&have.has(p.upi.trim())){sk++;return}p.id=p.id||uid();['docs','taxes','units','leases'].forEach(k=>p[k]=p[k]||[]);db.props.push(p);n++});
+  save();render();toast(n+' propert'+(n===1?'y':'ies')+' added'+(sk?', '+sk+' already there (skipped)':'')+'.')}catch(e){alert('This file is not a SoftProperty properties file.')}};r.readAsText(f)}}
+function csvOf(table){return [...table.querySelectorAll('tr')].map(tr=>[...tr.children].map(c=>'"'+c.innerText.replace(/\s+/g,' ').trim().replace(/"/g,'""')+'"').join(',')).join('\r\n')}
+function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+text],{type:type||'text/csv;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function pickPhoto(id){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{const f=i.files[0];if(!f)return;const im=new Image(),r=new FileReader();r.onload=()=>{im.onload=()=>{const s=Math.min(1,720/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);P(id).photo=c.toDataURL('image/jpeg',.72);save();render()};im.src=r.result};r.readAsDataURL(f)};i.click()}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-nav],[data-open],[data-tab],[data-add],[data-edit],[data-del],[data-delprop],[data-paytax],[data-lease],[data-pay],[data-delpay],[data-rep],[data-csv],[data-print],[data-sheet],[data-photo],[data-backup],[data-savesettings],[data-wipe],[data-ptadd]');
+  if(!t)return;const d=t.dataset;if(t.tagName==='A')e.preventDefault();
+  if(d.nav){view.page=d.nav;view.lease=null;render();window.scrollTo(0,0);return}
+  if(d.open){view.page='prop';view.id=d.open;if(d.tab)view.tab=d.tab;else view.tab='details';view.lease=null;render();window.scrollTo(0,0);return}
+  if(d.tab&&!d.add&&!d.edit){view.tab=d.tab;view.lease=null;render();return}
+  if(d.add==='prop'){editProp();return}
+  const pid=d.p||view.id;
+  if(d.add==='doc'){crud(pid,'docs',docFields(),{type:DOCTYPES[0]},'document')();return}
+  if(d.add==='tax'){const y=new Date().getFullYear();crud(pid,'taxes',taxFields(),{kind:TAXKINDS[0],year:y,due:y+'-03-31',paid:0},'tax / fee')();return}
+  if(d.add==='unit'){crud(pid,'units',unitFields(),{},'unit')();return}
+  if(d.add==='lease'){editLease(pid);return}
+  if(d.edit==='prop'){editProp(pid);return}
+  if(d.edit==='doc'){crud(pid,'docs',docFields(),{},'document')(d.i);return}
+  if(d.edit==='tax'){crud(pid,'taxes',taxFields(),{},'tax / fee')(d.i);return}
+  if(d.edit==='unit'){crud(pid,'units',unitFields(),{},'unit')(d.i);return}
+  if(d.edit==='lease'){editLease(pid,d.i);return}
+  if(d.del){if(!confirm('Remove this line?'))return;const p=P(pid);p[d.del]=p[d.del].filter(x=>x.id!==d.i);save();render();return}
+  if(d.delprop){const p=P(d.delprop);if(!confirm('Delete “'+p.name+'” with all its documents, taxes and tenants? This cannot be undone.'))return;db.props=db.props.filter(x=>x.id!==p.id);save();view.page='props';render();return}
+  if(d.paytax){const tx=P(pid).taxes.find(x=>x.id===d.paytax);form('Mark as paid',[{k:'paid',l:'Total amount paid (RWF)',t:'number',req:1},{k:'paidDate',l:'Date paid',t:'date',req:1},{k:'ref',l:'Payment / receipt reference'}],{paid:num(tx.amount),paidDate:today(),ref:tx.ref},o=>{Object.assign(tx,o);save();render()});return}
+  if(d.lease!==undefined&&t.hasAttribute('data-lease')){view.lease=d.lease||null;render();return}
+  if(d.pay){addPay(pid,d.pay);return}
+  if(d.delpay){if(!confirm('Remove this payment?'))return;const l=P(pid).leases.find(x=>x.id===d.l);l.payments=l.payments.filter(x=>x.id!==d.delpay);save();render();return}
+  if(d.rep){view.rep=d.rep;render();return}
+  if(d.csv){const tb=d.csv==='register'?$('#regTbl'):$('#repArea table');if(!tb)return;dl('SoftProperty-'+(d.csv==='register'?'register':view.rep)+'-'+today()+'.csv',csvOf(tb));return}
+  if(d.print){window.print();return}
+  if(d.sheet){$('#printArea').innerHTML=sheetHtml(P(d.sheet));document.body.classList.add('printing-sheet');window.print();document.body.classList.remove('printing-sheet');return}
+  if(d.photo){pickPhoto(d.photo);return}
+  if(d.backup){db.lastBackup=today();save();dl('SoftProperty-backup-'+today()+'.json',JSON.stringify(db),'application/json');render();return}
+  if(d.savesettings){const s=db.settings;s.name=$('#sname').value.trim();s.remind=Math.max(1,num($('#sdays').value));s.share=num($('#sshare').value);
+    s.sale={unreg:num($('#ssu').value),reg:num($('#ssr').value),min:num($('#ssm').value)};s.brackets=s.brackets.map((b,i)=>{const l=$(`[data-bl="${i}"]`).value;return [l===''?null:num(l),num($(`[data-br="${i}"]`).value)]});save();render();toast('Settings saved.');return}
+  if(d.ptadd){const p=P(d.ptadd),c=ptCalc(p),y=new Date().getFullYear();crud(p.id,'taxes',taxFields(),{kind:'Property tax',year:y,due:y+'-03-31',paid:0,amount:Math.round(c.tax)},'tax / fee')();return}
+  if(d.wipe){if(!confirm('Delete ALL properties and data on this device? Export a backup first if unsure.'))return;if(!confirm('Really delete everything?'))return;db=blank();save();view.page='dash';render();return}
+});
+document.addEventListener('input',e=>{if(e.target.id==='salePrice'||e.target.id==='saleReg'){const pr=num($('#salePrice').value),r=saleTax(pr,$('#saleReg').value==='1');$('#saleOut').textContent=pr>0?(r.tax>0?money(r.tax)+' RWF':'RWF 0 — '+r.why):''}});
+load();render();
+
+/* ---- update notice: shows a gold bar when a newer index.html has been deployed ---- */
+(function(){const m=document.querySelector('meta[name="sp-build"]');if(!m||!/^https?:/.test(location.protocol))return;const run=m.content;let snooze=0;
+ function show(){if(document.getElementById('spUpd'))return;const d=document.createElement('div');d.id='spUpd';
+  d.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99;background:#B8860B;color:#fff;padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;font-weight:600';
+  d.innerHTML='🔔 UPDATE — a new version of SoftProperty is ready. <button id="spUr" style="padding:6px 14px;border:0;border-radius:6px;font-weight:700;cursor:pointer">Refresh now</button><button id="spUl" style="padding:6px 14px;border:1px solid #fff;background:transparent;color:#fff;border-radius:6px;cursor:pointer">Later</button>';
+  document.body.appendChild(d);document.getElementById('spUr').onclick=()=>location.reload();document.getElementById('spUl').onclick=()=>{d.remove();snooze=Date.now()+600000}}
+ async function check(){if(Date.now()<snooze)return;try{const r=await fetch(location.pathname+'?spv='+Date.now(),{cache:'no-store'});const t=await r.text();const x=t.match(/name="sp-build" content="([^"]+)"/);if(x&&x[1]!==run)show()}catch(e){}}
+ window.spCheckForUpdate=check;setTimeout(check,15000);setInterval(check,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
+})();
+</script>
+</body>
+</html>
