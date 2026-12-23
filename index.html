@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="sp-build" content="2026-12-24.2">
+<meta name="sp-build" content="2026-12-24.3">
 <title>SoftProperty — land and building register</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#16407a">
@@ -219,6 +219,7 @@ function alerts(pid){const out=[],R=db.settings.remind,T=today();
     (p.docs||[]).forEach(d=>{if(!d.expiry)return;const n=dayDiff(T,d.expiry);
       if(n<0)add('bad',d.expiry,`${d.type} expired on ${dmy(d.expiry)}`,'docs');else if(n<=R)add('warn',d.expiry,`${d.type} expires in ${n} day(s) — ${dmy(d.expiry)}`,'docs')});
     const le=leaseEnd(p);if(le){const n=dayDiff(T,le);if(n<0)add('bad',le,`Land lease ended on ${dmy(le)}`,'details');else if(n<=R*3)add('warn',le,`Land lease ends on ${dmy(le)} (${n} days)`,'details')}
+    if(p.stMort==='yes')add('warn',T,'Parcel is under mortgage','details');if(p.stProc==='yes')add('warn',T,'Parcel is under a process at the land office','details');if(p.stRestr==='yes')add('warn',T,'Parcel is under restriction','details');
     (p.taxes||[]).forEach(t=>{const i=taxInfo(t);if(i.out<=0.5)return;
       if(i.c==='bad')add('bad',t.due,`${t.kind} ${t.year||''}: ${money(i.out)} overdue since ${dmy(t.due)}`,'taxes');else if(i.c==='warn')add('warn',t.due,`${t.kind} ${t.year||''}: ${money(i.out)} due ${dmy(t.due)}`,'taxes')});
     if(p.isCar){const ni=nextInsp(p);if(ni){const n=dayDiff(T,ni);if(n<0)add('bad',ni,`Motor vehicle inspection was due on ${dmy(ni)}`,'taxes');else if(n<=R)add('warn',ni,`Motor vehicle inspection due ${dmy(ni)} (${n} days)`,'taxes')}
@@ -264,6 +265,9 @@ function propFields(){return [
  {k:'owner',l:'Owner',req:1,list:'ownersList'},{k:'ownerId',l:'Owner TIN'},{k:'ownerTel',l:'Owner tel'},{k:'ownerEmail',l:'Owner email',t:'email'},{k:'share',l:'Ownership share %',t:'number',ph:'100'},{k:'acqHow',l:'How acquired',t:'select',o:[['','Not known'],'Purchase','Inheritance','Gift','Construction','Other']},
  {k:'acqDate',l:'Date acquired / received from NLA',t:'date'},{k:'acqCost',l:'Acquisition cost (RWF)',t:'number'},{k:'estValue',l:'Estimated market value today (RWF)',t:'number'},{k:'valDate',l:'Value estimated on',t:'date'},
  {k:'titleType',l:'Title type',t:'select',o:[['','Not known']].concat(TITLES)},{k:'titleRef',l:'Title / certificate number'},{k:'leaseStart',l:'Lease start',t:'date'},{k:'leaseYears',l:'Lease length (years)',t:'number',ph:'e.g. 49'},{k:'leaseEnd',l:'Lease end (leave empty = start + years)',t:'date'},
+ {h:'Parcel information (RRA UPI page)'},{k:'rep',l:'Representative'},{k:'coOwners',l:'Other owners and their shares',t:'textarea',full:1,ph:'e.g. NIYONAMBAZA Irene — 50%'},
+ {k:'zone',l:'Planned land use (zone)',full:1},{k:'zoneSize',l:'Zone size (m²)',t:'number'},{k:'valMin',l:'Valuation — minimum RWF per m²',t:'number'},{k:'valMax',l:'Valuation — maximum RWF per m²',t:'number'},
+ {k:'stMort',l:'Mortgage',t:'select',o:[['','Not checked'],['no','Not under mortgage'],['yes','Under mortgage']]},{k:'stProc',l:'Process',t:'select',o:[['','Not checked'],['no','Not under process'],['yes','Under process']]},{k:'stRestr',l:'Restriction',t:'select',o:[['','Not checked'],['no','Not under restriction'],['yes','Under restriction']]},{k:'rraChecked',l:'RRA page checked on',t:'date'},
  {h:'Property tax (RRA) — used for the estimate in the Taxes & fees tab'},
  {k:'ptExempt',l:'Exemption',t:'select',o:[['','None — taxable']].concat(Object.entries(PT_EX)),full:1},
  {k:'ptRate',l:'Rate on market value % (empty = by use: 0.5 residential, 0.3 commercial, 0.1 industrial)',t:'number'},{k:'ptLandRate',l:'Land tax per m² (RWF 0–80, set by your district)',t:'number'},
@@ -343,9 +347,13 @@ function tblPays(p,l){const pays=(l.payments||[]).slice().sort((a,b)=>String(b.d
   return `<div class="panel" style="background:#f7faff"><div class="row"><h2 style="margin:0">Rent received — ${esc(l.tenant)}</h2><button class="btn ghost sm" data-lease="">Close</button></div>
   <table><thead><tr><th>Date</th><th class="n">Amount</th><th class="n">Months</th><th>Note</th><th></th></tr></thead><tbody>${pays.length?pays.map(x=>`<tr><td>${dmy(x.date)}</td><td class="n">${money(x.amount)}</td><td class="n">${num(x.months)}</td><td>${esc(x.note)}</td><td><button class="btn ghost sm" data-delpay="${x.id}" data-l="${l.id}" data-p="${p.id}">✕</button></td></tr>`).join(''):'<tr><td colspan="5" class="empty">No rent recorded yet.</td></tr>'}</tbody></table></div>`}
 function tblUnits(p,ro){const u=p.units||[];return `<table><thead><tr><th>Unit</th><th class="n">Size m²</th><th>Tenant now</th><th>Note</th>${ro?'':'<th></th>'}</tr></thead><tbody>${u.length?u.map(x=>{const t=(p.leases||[]).find(l=>l.unit===x.name&&l.active!==false&&!(l.end&&l.end<today()));return `<tr><td><b>${esc(x.name)}</b></td><td class="n">${x.size?money(x.size):''}</td><td>${t?esc(t.tenant):chip('Vacant','warn')}</td><td>${esc(x.note)}</td>${ro?'':`<td style="white-space:nowrap"><button class="btn ghost sm" data-edit="unit" data-p="${p.id}" data-i="${x.id}">Edit</button> <button class="btn ghost sm" data-del="units" data-p="${p.id}" data-i="${x.id}">✕</button></td>`}</tr>`}).join(''):'<tr><td colspan="5" class="empty">No units listed (optional — useful for apartments, shops, rooms).</td></tr>'}</tbody></table>`}
+function parcelHtml(p){if(!(p.rep||p.coOwners||p.zone||p.valMin||p.valMax||p.stMort||p.stProc||p.stRestr))return '';
+  const st=(v,no,yes)=>v==='no'?chip(no,'ok'):(v==='yes'?chip(yes,'bad'):'');const sz=num(p.size),rng=(num(p.valMin)||num(p.valMax))&&sz?money(sz*num(p.valMin))+' – '+money(sz*num(p.valMax))+' RWF for '+money(sz)+' m²':'';
+  return `<h2 style="margin-top:18px">Parcel information (RRA)</h2>${kv([['Right type',esc(p.titleType)],['Representative',esc(p.rep)],['Other owners & shares',esc(p.coOwners).replace(/\n/g,'<br>')],['Planned land use',esc(p.zone)+(p.zoneSize?' — '+money(p.zoneSize)+' m²':'')],['Valuation per m² (RRA)',(p.valMin||p.valMax)?money(p.valMin)+' – '+money(p.valMax)+' RWF':''],['Valuation range of this plot',rng],['Mortgage',st(p.stMort,'Not under mortgage','Under mortgage')],['Process',st(p.stProc,'Not under process','Under process')],['Restriction',st(p.stRestr,'Not under restriction','Under restriction')],['Checked on RRA',dmy(p.rraChecked)]])}<p class="sub" style="font-size:12px;margin:6px 0 0">The valuation range is only a guide (RRA minimum and maximum price per m² × plot size). The market value you declare for tax is your own figure — see Taxes &amp; fees.</p>`}
 function detailsHtml(p){const le=leaseEnd(p),n=le?dayDiff(today(),le):null;
   return `<h2>Identity & location</h2>${kv([['Type',esc(p.type)],['UPI',esc(p.upi)],['Use',esc(p.use)],['Status',esc(p.status)],['Location',locText(p)],['GPS',mapLink(p)],['Plot size',p.size?money(p.size)+' m²':''],!isLand(p.type)?['Built-up area',p.built?money(p.built)+' m²':'']:null,!isLand(p.type)?['Floors / year built',[p.floors,p.yearBuilt].filter(Boolean).join(' / ')]:null])}
   <h2 style="margin-top:18px">Ownership & title</h2>${kv([['Owner',esc(p.owner)],['Owner ID / TIN',esc(p.ownerId)],['Ownership share',p.share?num(p.share)+'%':''],['How acquired',esc(p.acqHow)],['Date acquired',dmy(p.acqDate)],['Acquisition cost',p.acqCost?money(p.acqCost)+' RWF':''],['Estimated value',p.estValue?money(p.estValue)+' RWF'+(p.valDate?` (as at ${dmy(p.valDate)})`:''):''],['Title type',esc(p.titleType)],['Title / certificate no.',esc(p.titleRef)],['Lease start',dmy(p.leaseStart)],['Lease length',p.leaseYears?num(p.leaseYears)+' years':''],['Lease end',le?dmy(le)+(n!=null?(n<0?' '+chip('ended','bad'):' '+chip(Math.floor(n/365.25*10)/10+' yrs left','info')):''):'']])}
+  ${parcelHtml(p)}
   ${p.notes?`<h2 style="margin-top:18px">Notes</h2><p style="white-space:pre-wrap;margin:0">${esc(p.notes)}</p>`:''}`}
 function vProp(){const p=P(view.id);if(!p){view.page='props';return vProps()}
   const a=alerts(p.id),r=propRent(p),tabs=[['details','Details'],['docs','Documents ('+(p.docs||[]).length+')'],['taxes','Taxes & fees ('+(p.taxes||[]).length+')'],['rental','Rental & tenants ('+(p.leases||[]).length+')']];
@@ -488,7 +496,7 @@ function addMonthsISO(iso,n){const d=new Date(iso+'T00:00:00');const day=d.getDa
 function nextInsp(c){if(c.inspNext)return c.inspNext;if(!c.inspLast)return '';return addMonthsISO(c.inspLast,/commercial/i.test(c.use||'')?6:12)}
 function levyText(c){const Y=new Date().getFullYear();if(c.levyExempt==='yes')return 'Exempt';const t=(c.taxes||[]).find(t=>t.kind==='Road maintenance levy'&&lineYear(t)===Y);if(!t)return 'Not recorded ('+money(levyOf(c))+')';const i=taxInfo(t);return i.s+' '+money(t.amount)}
 function carNorm(c){c.isCar=true;c.taxes=c.taxes||[];c.docs=c.docs||[];c.leases=c.leases||[];c.name=(c.plate||'')+(c.holder?' — '+c.holder:'');c.upi=[catName(c),c.make].filter(Boolean).join(' · ');return c}
-function carInit(){db.cars=db.cars||[];if(!db.carsSeeded){if(!db.cars.length)db.cars=JSON.parse(JSON.stringify(SEED_CARS));db.carsSeeded=true;save()}db.cars.forEach(carNorm);declMigrate();declMigrate2()}
+function carInit(){db.cars=db.cars||[];if(!db.carsSeeded){if(!db.cars.length)db.cars=JSON.parse(JSON.stringify(SEED_CARS));db.carsSeeded=true;save()}db.cars.forEach(carNorm);declMigrate();declMigrate2();parcelMigrate()}
 function carTaxFields(){return [{k:'kind',l:'Tax / fee',t:'select',o:VKINDS},{k:'year',l:'Year',t:'number'},{k:'period',l:'Quarter (prepayment only)',t:'select',o:[['','—'],['Q1','1st prepayment — due 30 June'],['Q2','2nd prepayment — due 30 September'],['Q3','3rd prepayment — due 31 December']]},{k:'due',l:'Last day to pay',t:'date',req:1},{k:'amount',l:'Amount due (RWF)',t:'number',req:1},{k:'paid',l:'Amount paid so far',t:'number'},{k:'paidDate',l:'Date paid',t:'date'},{k:'ref',l:'Payment / receipt reference'},{k:'assess',l:'Declaration / assessment no.'},{k:'note',l:'Note',t:'textarea',full:1}]}
 function carFields(){return [
  {h:'Vehicle'},{k:'plate',l:'Plate number',req:1,ph:'RAJ076E'},{k:'make',l:'Make / model',ph:'e.g. Toyota RAV4'},
@@ -597,6 +605,15 @@ IC.decl=IC.reports;PHEAD.decl=['eTax declaration','Property tax declaration, box
 function declMigrate(){if(db.mig1)return;const m=db.props.find(p=>p.upi==='1/03/03/01/1118');
   if(m&&!num(m.landMV)&&!num(m.bldMV)){Object.assign(m,{landMV:66660000,bldMV:155540000,yearBuilt:2025,rooms:4,floors:1,built:200,developed:'yes',stdSize:1000,ptLandRate:80});if(PTYPES.includes('House'))m.type='House'}
   db.mig1=true;save()}
+const PARCEL_INFO={
+ '2/08/12/05/190':{share:50,coOwners:'NIYONAMBAZA MIHIGO Irene — 50%',rep:'MIHIGO ERIC',gps:'-1.9573561290000043, 29.989486483000007',titleType:'Long-term land lease (emphyteutic)',leaseEnd:'2111-12-23',zone:'R1A - Low density residential densification zone',zoneSize:149,valMin:603,valMax:85582,stMort:'no',stProc:'no',stRestr:'no',rraChecked:'2026-12-23'},
+ '1/02/14/07/6378':{share:50,coOwners:'NIYONAMBAZA Irene — 50%',rep:'NIYONAMBAZA IRENE',gps:'-1.9689725599999974, 30.197107322000022',titleType:'Long-term land lease (emphyteutic)',leaseEnd:'2068-12-23',zone:'R1A - Low density residential densification zone',zoneSize:409,valMin:12,valMax:151169,stMort:'no',stProc:'no',stRestr:'no',rraChecked:'2026-12-23'},
+ '1/01/03/01/6177':{share:100,coOwners:'',rep:'MIHIGO ERIC',gps:'-1.964420276999988, 30.028089969999996',titleType:'Long-term land lease (emphyteutic)',leaseEnd:'2075-12-23',zone:'R3 - Medium density residential - Expansion zone',zoneSize:159,valMin:63,valMax:11048,stMort:'no',stProc:'no',stRestr:'no',rraChecked:'2026-12-23'}};
+function parcelMigrate(){if(db.mig3)return;
+  if(!db.props.some(p=>p.upi==='1/02/14/07/6378'))db.props.push({id:'prop_1_02_14_07_6378',name:'Gasabo, Kanyinya — plot 6378',type:'Land plot',upi:'1/02/14/07/6378',use:'Residential',status:'Owned',province:'Kigali City',district:'Gasabo',sector:'Rusororo',cell:'Nyagahinga',village:'Kanyinya',size:409,owner:'MIHIGO ERIC',notes:'From the RRA UPI page (23/12/2026). Remaining lease term shown by RRA: 42 years. Check whether a building stands on it.',docs:[],taxes:[],units:[],leases:[]});
+  db.props.forEach(p=>{const i=PARCEL_INFO[p.upi];if(!i)return;Object.keys(i).forEach(k=>{if(p[k]===undefined||p[k]===''||p[k]===null||(k==='share'&&num(p[k])===100))p[k]=i[k]});
+    const L={'2/08/12/05/190':85,'1/02/14/07/6378':42,'1/01/03/01/6177':49}[p.upi];if(L&&!/Remaining lease/.test(p.notes||''))p.notes=((p.notes||'')+' Remaining lease term shown by RRA on 23/12/2026: '+L+' years (lease end calculated from it).').trim()});
+  db.mig3=true;save()}
 function declMigrate2(){if(db.mig2)return;const m=db.props.find(p=>p.upi==='1/03/03/01/1118');if(m&&!m.taxFrom)m.taxFrom=2026;db.mig2=true;save()}
 
 /* ---- information report: what is known / missing, and the request to the boss ---- */
