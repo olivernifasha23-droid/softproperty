@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="sp-build" content="2026-12-24.4">
+<meta name="sp-build" content="2026-12-24.5">
 <title>SoftProperty — land and building register</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#16407a">
@@ -496,7 +496,7 @@ function addMonthsISO(iso,n){const d=new Date(iso+'T00:00:00');const day=d.getDa
 function nextInsp(c){if(c.inspNext)return c.inspNext;if(!c.inspLast)return '';return addMonthsISO(c.inspLast,/commercial/i.test(c.use||'')?6:12)}
 function levyText(c){const Y=new Date().getFullYear();if(c.levyExempt==='yes')return 'Exempt';const t=(c.taxes||[]).find(t=>t.kind==='Road maintenance levy'&&lineYear(t)===Y);if(!t)return 'Not recorded ('+money(levyOf(c))+')';const i=taxInfo(t);return i.s+' '+money(t.amount)}
 function carNorm(c){c.isCar=true;c.taxes=c.taxes||[];c.docs=c.docs||[];c.leases=c.leases||[];c.name=(c.plate||'')+(c.holder?' — '+c.holder:'');c.upi=[catName(c),c.make].filter(Boolean).join(' · ');return c}
-function carInit(){db.cars=db.cars||[];if(!db.carsSeeded){if(!db.cars.length)db.cars=JSON.parse(JSON.stringify(SEED_CARS));db.carsSeeded=true;save()}db.cars.forEach(carNorm);declMigrate();declMigrate2();parcelMigrate()}
+function carInit(){db.cars=db.cars||[];if(!db.carsSeeded){if(!db.cars.length)db.cars=JSON.parse(JSON.stringify(SEED_CARS));db.carsSeeded=true;save()}db.cars.forEach(carNorm);declMigrate();declMigrate2();parcelMigrate();locMigrate()}
 function carTaxFields(){return [{k:'kind',l:'Tax / fee',t:'select',o:VKINDS},{k:'year',l:'Year',t:'number'},{k:'period',l:'Quarter (prepayment only)',t:'select',o:[['','—'],['Q1','1st prepayment — due 30 June'],['Q2','2nd prepayment — due 30 September'],['Q3','3rd prepayment — due 31 December']]},{k:'due',l:'Last day to pay',t:'date',req:1},{k:'amount',l:'Amount due (RWF)',t:'number',req:1},{k:'paid',l:'Amount paid so far',t:'number'},{k:'paidDate',l:'Date paid',t:'date'},{k:'ref',l:'Payment / receipt reference'},{k:'assess',l:'Declaration / assessment no.'},{k:'note',l:'Note',t:'textarea',full:1}]}
 function carFields(){return [
  {h:'Vehicle'},{k:'plate',l:'Plate number',req:1,ph:'RAJ076E'},{k:'make',l:'Make / model',ph:'e.g. Toyota RAV4'},
@@ -614,6 +614,18 @@ function parcelMigrate(){if(db.mig3)return;
   db.props.forEach(p=>{const i=PARCEL_INFO[p.upi];if(!i)return;Object.keys(i).forEach(k=>{if(p[k]===undefined||p[k]===''||p[k]===null||(k==='share'&&num(p[k])===100))p[k]=i[k]});
     const L={'2/08/12/05/190':85,'1/02/14/07/6378':42,'1/01/03/01/6177':49}[p.upi];if(L&&!/Remaining lease/.test(p.notes||''))p.notes=((p.notes||'')+' Remaining lease term shown by RRA on 23/12/2026: '+L+' years (lease end calculated from it).').trim()});
   db.mig3=true;save()}
+/* mig4: fill the name, location and size of properties that already exist (e.g. added by hand as "UNKNOWN") — only empty fields are filled */
+const LOC_FIX={
+ '2/08/12/05/190':{province:'Southern',district:'Kamonyi',sector:'Runda',cell:'Ruyenzi',village:'Nyabitare',size:635},
+ '1/02/14/07/6378':{name:'Gasabo, Kanyinya — plot 6378',type:'Land plot',use:'Residential',province:'Kigali City',district:'Gasabo',sector:'Rusororo',cell:'Nyagahinga',village:'Kanyinya',size:409},
+ '1/01/03/01/6177':{province:'Kigali City',district:'Nyarugenge',sector:'Kigali',cell:'Kigali',village:'Kadobogo',size:159}};
+function locMigrate(){if(db.mig4)return;
+  SEED.forEach(sp=>{if(sp.upi&&!LOC_FIX[sp.upi])LOC_FIX[sp.upi]={province:sp.province,district:sp.district,sector:sp.sector,cell:sp.cell,village:sp.village}});
+  db.props.forEach(p=>{const f=LOC_FIX[p.upi];if(!f)return;
+    Object.keys(f).forEach(k=>{if(!f[k])return;const v=p[k];
+      if(k==='name'){if(!v||/^\s*(unknown|new property|untitled)\s*$/i.test(v))p.name=f.name}
+      else if(v===undefined||v===null||String(v).trim()==='')p[k]=f[k]});});
+  db.mig4=true;save()}
 function declMigrate2(){if(db.mig2)return;const m=db.props.find(p=>p.upi==='1/03/03/01/1118');if(m&&!m.taxFrom)m.taxFrom=2026;db.mig2=true;save()}
 
 /* ---- information report: what is known / missing, and the request to the boss ---- */
